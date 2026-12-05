@@ -385,6 +385,8 @@ h1 span{display:block}
   color:var(--text);transition:all .35s ease;font-family:inherit;flex-shrink:0}
 .add-btn:hover{background:var(--text);color:var(--obsidian);border-color:var(--text);transform:rotate(90deg) scale(1.05)}
 .tiers-wrap{margin:9px 0;display:flex;flex-direction:column;gap:2px}
+.volume-note{margin:9px 0;font-size:11.5px;line-height:1.45;color:var(--text-dim);padding:6px 9px;border-radius:7px;background:var(--glass);border:1px solid var(--glass-border)}
+.volume-note a{color:var(--foil-1);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .tier-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;
   padding:3px 7px;border-radius:5px;background:var(--glass)}
 .tier-first{background:rgba(201,168,255,.09);border:1px solid rgba(201,168,255,.18)}
@@ -3197,7 +3199,7 @@ loadAndRenderReviews();
       'footer.register':'Créer un compte','footer.promo':'Codes promo',
       'footer.contact':'Contact','footer.faq':'FAQ','footer.shipping':'Livraison','footer.news':'Nouveautés',
       'ebay.label':'📈 eBay réf.','ebay.save':'% vs eBay',
-      'tier.from':'dès','tier.box':'boîte(s)',
+      'tier.from':'dès','tier.box':'boîte(s)','tier.volume':'Gros volume ? Contactez-nous pour obtenir un prix dégressif.','tier.contact':'Nous contacter',
       'case.modal.qty_label':'Case de','case.modal.displays_sealed':'displays scellées',
       'case.modal.group_order':'commande groupée au meilleur prix',
       'case.modal.case_price':'Prix de la case :','case.modal.saving':'économie de',
@@ -3327,7 +3329,7 @@ loadAndRenderReviews();
       'footer.register':'Create an account','footer.promo':'Promo codes',
       'footer.contact':'Contact','footer.faq':'FAQ','footer.shipping':'Shipping','footer.news':'New Releases',
       'ebay.label':'📈 eBay ref.','ebay.save':'% vs eBay',
-      'tier.from':'from','tier.box':'box(es)',
+      'tier.from':'from','tier.box':'box(es)','tier.volume':'Buying in bulk? Contact us for a volume price.','tier.contact':'Contact us',
       'case.modal.qty_label':'Case of','case.modal.displays_sealed':'sealed displays',
       'case.modal.group_order':'bulk order at the best price',
       'case.modal.case_price':'Case price:','case.modal.saving':'saving',
@@ -3529,6 +3531,9 @@ window.addEventListener('load', () => {
     {id:22,name:'M5 — Mega Abyss Eye', sub:'Display JP · 30 boosters',         price:120, tag:'Display JP',cat:'display',lang:'jp',rare:'SCELLÉ',   urgent:false,img:'abyss-eye-m5.png',         ebay:128,tiers:[{q:12,p:120},{q:12,p:110},{q:36,p:105}],desc:'M5 — Dragapult en Mega Évolution. Nouvelle rareté MUR. 30 boosters.'},
     {id:23,name:'Collection 30 ans',     sub:'Display CN · 20 boosters',   price:99,  tag:'Display CN',cat:'display',lang:'cn',rare:'30 ANS',   urgent:false,img:'/image/products/cn-30ans-display.webp',stock:0,ebay:null,tiers:[{q:1,p:99}],desc:'30th Celebration (30thC) — édition chinoise simplifiée du 30e anniversaire Pokémon, sortie le 16/09/2026. 20 boosters/boîte · 6 cartes/booster, toutes brillantes · 1 Pikachu garanti par booster (30 versions, une par illustrateur). Nouvelle rareté Futuristic Rare (FUR).'},
     {id:24,name:'M6 — Storm Emeralda', sub:'Display JP · 30 boosters',         price:120, tag:'Display JP',cat:'display',lang:'jp',rare:'NOUVEAU',  urgent:false,img:'/image/products/m6-display.webp',stock:0,ebay:null,tiers:[{q:1,p:120},{q:12,p:110},{q:36,p:105}],desc:'M6 — Storm Emeralda (ストームエメラルダ), sorti au Japon le 31/07/2026. Méga-Rayquaza-ex en vedette, avec Méga-Golemastoc-ex, Méga-Sarmuraï-ex et Raikou-ex. 30 boosters · 5 cartes/booster. Version japonaise de ME06 Règne Delta (sortie FR le 6 novembre 2026).'},
+    {id:25,name:'M6a — 30th Celebration', sub:'Display JP · 20 boosters',     price:149, tag:'Display JP',cat:'display',lang:'jp',rare:'30 ANS',   urgent:false,img:'/image/products/m6a-display.webp',stock:5,tiers:[{q:1,p:149}],desc:'M6a — 30th Celebration, l\'extension japonaise du 30e anniversaire Pokémon, sortie le 16/09/2026. 20 boosters/boîte · 6 cartes/booster, toutes brillantes · 1 Pikachu 30th Celebration dans chaque booster. Mew ex, Mewtwo ex et la nouvelle rareté Futuristic Rare (FUR).'},
+    {id:26,name:'M7 — Hadou Seeker',   sub:'Display JP · 30 boosters',         price:85,  tag:'Display JP',cat:'display',lang:'jp',rare:'NOUVEAU',  urgent:false,img:'/image/products/m7-display.webp',stock:0,tiers:[{q:1,p:85}],desc:'M7 — Hadou Seeker (ハドウシーカー), sorti au Japon le 27/11/2026. Méga-Lucario Z ex en vedette, avec Méga-Carchacrok Z ex et Méga-Absol Z ex. 30 boosters · 5 cartes/booster.'},
+    {id:27,name:'Coffret Dracaufeu 30 ans', sub:'Figurine + 15 boosters · CN', price:299, tag:'Coffret CN',cat:'display',lang:'cn',rare:'FIGURINE', urgent:false,img:'/image/products/dracaufeu-30ans-figurine.webp',stock:3,tiers:[{q:1,p:299}],desc:'Coffret figurine Dracaufeu 30th Celebration (édition chinoise simplifiée) : figurine Dracaufeu d\'après l\'illustration de Mitsuhiro Arita, carte géante Dracaufeu et 15 boosters 30th Celebration. ⚠️ Boîtes non mint : l\'emballage peut présenter de légers défauts dus au transport.'},
   ];
 
   /* ── Mise à jour dynamique des compteurs de filtres ──
@@ -4087,14 +4092,8 @@ void main(){
   }
 
   function getActivePrice(p,qty,pools){
-    if(p.adminPrice!=null) return p.adminPrice;
-    if(!p.tiers) return p.price;
-    // Utilise la quantité poolée si elle est supérieure à la quantité individuelle
-    const lang=PRODUCT_LANG_FRONT[p.id];
-    const pooledQty=(pools&&lang&&pools[lang]>qty)?pools[lang]:qty;
-    let price=p.tiers[0].p;
-    for(const t of p.tiers) if(pooledQty>=t.q&&t.p!==null) price=t.p;
-    return price;
+    // Prix unique (paliers retirés le 05/12/2026) : même prix quelle que soit la quantité
+    return getBasePrice(p);
   }
 
   // Recalcule tous les prix du panier avec le pool actuel
@@ -4121,42 +4120,11 @@ void main(){
     for(let i=0;i<p.tiers.length;i++) if(qty>=p.tiers[i].q&&p.tiers[i].p!==null) idx=i;
     return idx;
   }
-  function buildTiersHtml(p, activeQty=0){
-    if(!p.tiers) return '';
-    const activeTierIdx = activeQty>0 ? getActiveTierIdx(p, activeQty) : 0;
-    // Si adminPrice override, scaler tous les prix des tiers proportionnellement
-    const baseT0 = p.tiers[0].p;
-    const ratio = (p.adminPrice!=null && baseT0) ? p.adminPrice/baseT0 : 1;
-    return `<div class="tiers-wrap">${p.tiers.map((tier,i)=>{
-      const displayPrice = tier.p!==null ? Math.round(tier.p*ratio) : null;
-      const isLast = i===p.tiers.length-1;
-      const prev = i>0 ? p.tiers[i-1] : null;
-      let label;
-      if(isLast){
-        label=`${tier.q}+ · 🏆`;
-      } else {
-        const start = prev ? prev.q : 1;
-        const next = p.tiers[i+1];
-        const end = next ? next.q - 1 : tier.q;
-        label=`${start}–${end} ${t('tier.box')}`;
-      }
-      return `
-      <div class="tier-row ${i===0?'tier-first':''} ${activeTierIdx===i?'tier-active':''}" data-pid="${p.id}" data-tidx="${i}">
-        <span class="tier-qty">${label}</span>
-        <span class="tier-price">${displayPrice!==null?displayPrice+'€':t('product.price_on_demand')}</span>
-      </div>`;
-    }).join('')}</div>`;
-  }
-  function buildEbayHtml(p){
-    if(!p.ebay||!p.price) return '';
-    const diff=p.ebay-p.price;
-    // Toujours afficher le prix eBay comme référence marché
-    // Si Eden est moins cher → affiche le % d'économie
-    // Si Eden est plus cher ou identique → affiche juste la réf eBay (sans badge économie)
-    const saveBadge = diff>0
-      ? `<span class="ebay-save">-${Math.round(diff/p.ebay*100)}${t('ebay.save')}</span>`
-      : '';
-    return `<div class="ebay-cmp"><span class="ebay-lbl">${t('ebay.label')}</span><span class="ebay-val">${p.ebay}€</span>${saveBadge}</div>`;
+  // Paliers dégressifs retirés (05/12/2026, demande de Vincent) : prix unique pour tout le monde,
+  // les gros volumes passent par un devis (contact). Les tiers du catalogue ne servent plus au prix.
+  function buildTiersHtml(p){
+    if(p.mystery||getBasePrice(p)==null) return '';
+    return `<div class="volume-note">📦 ${t('tier.volume')} <a href="mailto:contact@edenprojecttcg.com?subject=${encodeURIComponent('Prix volume — '+p.name)}" onclick="event.stopPropagation()">${t('tier.contact')}</a></div>`;
   }
   function renderGrid(filter='all',query=''){
     currentFilter=filter;
@@ -4199,7 +4167,7 @@ void main(){
           <div class="product-tag"><span class="lang-badge ${p.lang==='cn'?'b-cn':'b-jp'}">${p.lang==='cn'?'CN':'JPN'}</span>${p.tag}</div>
           <div class="product-name">${p.name}</div>
           <div class="product-sub">${p.sub}</div>
-          ${buildTiersHtml(p)}${buildEbayHtml(p)}
+          ${buildTiersHtml(p)}
           <div class="product-foot">
             ${hasPrice
               ?outOfStock
@@ -4518,7 +4486,7 @@ void main(){
     imgEl.src=imgSrc(p.img); imgEl.alt=p.name; imgEl.loading='lazy';
     imgEl.onerror=()=>{imgEl.style.display='none';};
     imgEl.style.display='';
-    const fp=p.tiers?p.tiers[0].p:p.price;
+    const fp=getBasePrice(p); // tient compte du prix fixé dans l'admin (sinon le modal affichait le prix catalogue)
     // Flash sale banner dans modal
     const flashEnd = getFlashSaleEnd();
     const flashLine = p.flashSale
@@ -4565,7 +4533,7 @@ void main(){
       <div class="alts" id="mAlts" data-pid="${p.id}"></div>
       ${flashLine}
       ${stockLine}
-      ${buildTiersHtml(p,cartQty)}${buildEbayHtml(p)}
+      ${buildTiersHtml(p,cartQty)}
       ${bundleHtml}
       <div class="modal-price-row">
         <div class="modal-price"><span id="modal-live-price" data-pid="${p.id}">${displayPrice!==null?displayPrice+'€':t('modal.on_demand')}</span><span>${t('modal.per_box')}</span></div>
@@ -4741,7 +4709,7 @@ void main(){
         // Mettre à jour le prix dans la modal si elle est ouverte pour ce produit
         const mPrice=document.getElementById('modal-live-price');
         if(mPrice&&mPrice.dataset.pid===String(p.id)){
-          mPrice.textContent=qty>0&&item?item.unitPrice+'€':(p.tiers?p.tiers[0].p:p.price)+'€';
+          mPrice.textContent=qty>0&&item?item.unitPrice+'€':getBasePrice(p)+'€';
         }
       }
     });
@@ -6200,48 +6168,6 @@ void main(){
   loadProductOverrides().then(()=>renderGrid('all'));
   renderCart();
 
-  /* ══ PRIX EBAY LIVE (après le rendu initial) ══ */
-  const EBAY_TERMS={
-    24:'m6 storm emeralda display',
-    // CN — seuls vol3 et gempack2 ont des prix fiables sur eBay FR
-    // les autres utilisent la valeur hardcodée (marché CN peu listé sur eBay FR)
-    1:'151 vol 3 display',
-    6:'gempack 2 display',
-    10:'m2a mega dream ex display',
-    11:'m2 mega inferno x display',
-    12:'m1l mega brave display',
-    13:'m1s mega symphonia display',
-    14:'m3 munikis zero display',
-    15:'sv8a terastal festival display',
-    16:'sv9 battle partners display',
-    17:'sv9a heat wave arena display',
-    18:'sv10 glory rocket display',
-    19:'sv11b black bolt display',
-    20:'sv11w white flare display',
-    21:'sv2a 151 display',
-    22:'m5 abyss eye display',
-  };
-  (async function loadEbayPrices(){
-    try{
-      const queries=products.filter(p=>p.price!==null&&EBAY_TERMS[p.id]).map(p=>({
-        id:p.id,
-        term:EBAY_TERMS[p.id]
-      }));
-      const res=await fetch('/api/ebay-prices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({queries})});
-      if(!res.ok) return;
-      const {prices}=await res.json();
-      let updated=false;
-      products.forEach(p=>{
-        if(prices[p.id]==null) return;
-        const edenBase = p.tiers?.[0]?.p ?? p.price;
-        // Filtre anti-aberration : ignore si le prix eBay est > 2× ou < 0.4× le prix Eden
-        if(edenBase && (prices[p.id] > edenBase * 2 || prices[p.id] < edenBase * 0.4)) return;
-        p.ebay = prices[p.id];
-        updated = true;
-      });
-      if(updated) renderGrid(currentFilter);
-    }catch{}
-  })();
   initJackpot();
   (()=>{
     let startPage='home';

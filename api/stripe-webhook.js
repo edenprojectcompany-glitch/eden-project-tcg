@@ -109,9 +109,12 @@ async function handler(req, res) {
           if (itemsIds) {
             const ids = JSON.parse(itemsIds);
             const stocks = await kv.get('admin:stocks') || {};
+            const { DEFAULT_STOCKS } = require('../lib/prices');
             let changed = false;
             for (const { id, q } of ids) {
               const key = String(id);
+              // Stock jamais saisi dans l'admin : partir du stock par défaut (sinon il ne baisserait jamais)
+              if (stocks[key] == null && DEFAULT_STOCKS[id] != null) stocks[key] = DEFAULT_STOCKS[id];
               if (stocks[key] != null && stocks[key] > 0) {
                 stocks[key] = Math.max(0, stocks[key] - q);
                 changed = true;
