@@ -2247,7 +2247,7 @@ loadAndRenderReviews();
   <section>
     <div class="sec-head reveal-up">
       <h2 data-i18n-html="checkout.h2">Finaliser<br><em>la commande.</em></h2>
-      <div class="sub" data-i18n="checkout.sub">Paiement 100% sécurisé · Stripe &amp; PayPal</div>
+      <div class="sub" data-i18n="checkout.sub">Paiement 100% sécurisé · Carte bancaire via Stripe</div>
     </div>
     <!-- Indicateur 3 étapes -->
     <div class="co-steps reveal-up">
@@ -2392,7 +2392,7 @@ loadAndRenderReviews();
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-dim)">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--foil-1)" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            <span data-i18n="checkout.trust.stripe">Stripe &amp; PayPal · Aucun stockage de données bancaires</span>
+            <span data-i18n="checkout.trust.stripe">Paiement par carte via Stripe · Aucun stockage de données bancaires</span>
           </div>
         </div>
       </div>
@@ -2780,7 +2780,7 @@ loadAndRenderReviews();
       </div>
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Article 3 — Commande</h4>
-        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">La commande est validée après confirmation du paiement par Stripe ou PayPal. Un email de confirmation est envoyé à l'adresse fournie lors de la commande. Eden Project TCG se réserve le droit d'annuler toute commande en cas de stock insuffisant, avec remboursement intégral.</p>
+        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">La commande est validée après confirmation du paiement par Stripe. Un email de confirmation est envoyé à l'adresse fournie lors de la commande. Eden Project TCG se réserve le droit d'annuler toute commande en cas de stock insuffisant, avec remboursement intégral.</p>
       </div>
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Article 4 — Livraison</h4>
@@ -2796,7 +2796,7 @@ loadAndRenderReviews();
       </div>
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Article 7 — Paiement</h4>
-        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Le paiement est sécurisé via Stripe (carte bancaire) ou PayPal. Aucune donnée bancaire n'est stockée sur nos serveurs. Le paiement est exigible à la commande. En cas d'échec du paiement, la commande n'est pas validée.</p>
+        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Le paiement est sécurisé via Stripe (carte bancaire). Aucune donnée bancaire n'est stockée sur nos serveurs. Le paiement est exigible à la commande. En cas d'échec du paiement, la commande n'est pas validée.</p>
       </div>
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Article 8 — Litiges</h4>
@@ -2864,7 +2864,7 @@ loadAndRenderReviews();
       </div>
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Données collectées</h4>
-        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Lors de la création d'un compte ou d'une commande, nous collectons : nom, adresse e-mail, historique des commandes, points de fidélité. Aucune donnée bancaire n'est stockée sur nos serveurs (traitement délégué à Stripe et PayPal). Les adresses de livraison sont collectées par Stripe lors du paiement.</p>
+        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Lors de la création d'un compte ou d'une commande, nous collectons : nom, adresse e-mail, historique des commandes, points de fidélité. Aucune donnée bancaire n'est stockée sur nos serveurs (traitement délégué à Stripe). Les adresses de livraison sont collectées par Stripe lors du paiement.</p>
       </div>
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Finalités du traitement</h4>
@@ -2886,7 +2886,6 @@ loadAndRenderReviews();
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Sous-traitants</h4>
         <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">
           <strong style="color:var(--text)">Stripe Inc.</strong> — traitement des paiements par carte<br>
-          <strong style="color:var(--text)">PayPal Holdings</strong> — traitement des paiements PayPal<br>
           <strong style="color:var(--text)">Vercel Inc.</strong> — hébergement et base de données<br>
           <strong style="color:var(--text)">Resend</strong> — envoi des emails transactionnels
         </p>
@@ -3209,7 +3208,7 @@ loadAndRenderReviews();
       'case.modal.delay':'Délai :','case.modal.delay_detail':'14 jours en moyenne',
       'modal.stock_in_stock_label':'en stock !',
       'checkout.h2':'Finaliser<br><em>la commande.</em>',
-      'checkout.sub':'Paiement 100% sécurisé · Stripe & PayPal',
+      'checkout.sub':'Paiement 100% sécurisé · Carte bancaire via Stripe',
       'checkout.step.cart':'Panier','checkout.step.shipping':'Livraison & Paiement','checkout.step.confirm':'Confirmation',
       'checkout.shipping_title':'Livraison',
       'ship.shop2shop.name':'📦 Relais Chronopost — Éco',
@@ -3254,7 +3253,7 @@ loadAndRenderReviews();
       'checkout.tva':'TVA non applicable, art. 293 B du CGI',
       'checkout.trust.ssl':'Paiement 100% sécurisé — chiffrement SSL 256 bits',
       'checkout.trust.auth':'Produits authentifiés · Retour 14 jours · Expédition 24h',
-      'checkout.trust.stripe':'Stripe & PayPal · Aucun stockage de données bancaires',
+      'checkout.trust.stripe':'Paiement par carte via Stripe · Aucun stockage de données bancaires',
     },
     en: {
       'nav.marketplace':'Shop','nav.case':'Case','nav.graded':'Graded',
@@ -3339,7 +3338,7 @@ loadAndRenderReviews();
       'case.modal.delay':'Lead time:','case.modal.delay_detail':'14 days on average',
       'modal.stock_in_stock_label':'in stock!',
       'checkout.h2':'Complete<br><em>your order.</em>',
-      'checkout.sub':'100% secure payment · Stripe & PayPal',
+      'checkout.sub':'100% secure payment · Card via Stripe',
       'checkout.step.cart':'Cart','checkout.step.shipping':'Shipping & Payment','checkout.step.confirm':'Confirmation',
       'checkout.shipping_title':'Shipping',
       'ship.shop2shop.name':'📦 Chronopost Relay — Eco',
@@ -3384,7 +3383,7 @@ loadAndRenderReviews();
       'checkout.tva':'VAT not applicable, art. 293 B of the French Tax Code',
       'checkout.trust.ssl':'100% secure payment — 256-bit SSL encryption',
       'checkout.trust.auth':'Authenticated products · 14-day returns · 24h dispatch',
-      'checkout.trust.stripe':'Stripe & PayPal · No card data stored',
+      'checkout.trust.stripe':'Card payment via Stripe · No card data stored',
     }
   };
 
