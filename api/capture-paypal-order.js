@@ -132,9 +132,6 @@ module.exports = async (req, res) => {
           }
         }
 
-        // Jackpot progressif uniquement si commande bien enregistrée (évite rejeu)
-        try { await kv.incrbyfloat('jackpot:pool', 1); } catch {}
-
         await kv.set(key, user);
         console.log(`PayPal order ${ref} saved for ${userEmail} (+${pts} pts loyalty)`);
 

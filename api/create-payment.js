@@ -76,21 +76,21 @@ module.exports = async (req, res) => {
       console.error('[create-payment] KV load failed:', e.message);
     }
 
-    // Validation livraison côté serveur (valeurs dynamiques depuis KV)
+    // Validation livraison côté serveur : le tarif doit correspondre EXACTEMENT au mode choisi
+    // (tarifs admin:shipping, sinon tarifs par défaut). Corrige le 05/12/2026 : le Relais Europe (10 €)
+    // était refusé, et un tarif moins cher que le mode choisi était accepté.
+    const SHIP_DEFAULTS = { shop2shop: 4.90, relais13: 7.90, europe: 10.00, outremer: 20.00 };
+    const mode = Object.prototype.hasOwnProperty.call(SHIP_DEFAULTS, shippingMode) ? shippingMode : 'shop2shop';
     const parsedShip = +(parseFloat(shippingCost || 0).toFixed(2));
     const isFreeForAll = !!shippingCfg.freeForAll;
-    const validShipping = isFreeForAll
-      ? [0]
-      : [0, shippingCfg.relay, shippingCfg.colissimo, shippingCfg.express, shippingCfg.outremer ?? 20];
-    if (!validShipping.some(v => Math.abs(v - parsedShip) < 0.01)) {
-      return res.status(400).json({ error: 'Frais de livraison invalides' });
+    const legacy = { shop2shop: shippingCfg.relay, relais13: shippingCfg.colissimo };
+    let expectedShip = +(shippingCfg[mode] ?? legacy[mode] ?? SHIP_DEFAULTS[mode]);
+    // Livraison offerte (option admin « offerte pour tous » ou code SHIP0) : Relais Éco uniquement, comme sur le site
+    if (mode === 'shop2shop' && (isFreeForAll || isShipFree)) expectedShip = 0;
+    if (Math.abs(parsedShip - expectedShip) >= 0.01) {
+      return res.status(400).json({ error: 'Frais de livraison invalides — rechargez la page et réessayez' });
     }
-    // Autoriser 0€ si l'admin a configuré un tarif à 0 (ex: Colissimo offert temporairement)
-    const anyAdminShipFree = [shippingCfg.relay, shippingCfg.colissimo, shippingCfg.express].some(v => v === 0);
-    if (parsedShip === 0 && !isShipFree && !isFreeForAll && !anyAdminShipFree) {
-      return res.status(400).json({ error: 'Code promo livraison requis' });
-    }
-    const ship = parsedShip;
+    const ship = expectedShip;
 
     // ── Code première commande (WELCOME5) ──
     if (FIRST_ORDER_CODES.has(code)) {
@@ -211,7 +211,10 @@ module.exports = async (req, res) => {
         name: String(item.name || '').slice(0, 255),
         description: String(item.sub || '').slice(0, 255),
       };
-      if (item.img) productData.images = [`${IMG_BASE}${item.img}`];
+      if (item.img) {
+        const img = String(item.img);
+        productData.images = [/^https?:\/\//.test(img) ? img : img.startsWith('/') ? `https://www.edenprojecttcg.com${img}` : `${IMG_BASE}${img}`];
+      }
       lineItems.push({
         price_data: { currency: 'eur', product_data: productData, unit_amount: finalPrice },
         quantity: qty,
@@ -246,7 +249,7 @@ module.exports = async (req, res) => {
         items_json: JSON.stringify(itemsSummary.slice(0, 8).map(i => ({ n: i.n.slice(0, 20), q: i.q, p: i.p }))).slice(0, 490),
         items_ids: JSON.stringify(rawItems.slice(0, 12).map(i => ({ id: i.item.id, q: i.stockQty ?? i.qty }))).slice(0, 490),
         userEmail: verifiedUserEmail || '',
-        shippingMode:   String(shippingMode || '').slice(0, 10),
+        shippingMode:   mode,
         mrPoint:        mondialRelayPoint ? JSON.stringify(mondialRelayPoint).slice(0, 490) : '',
         coAddr:         colissimoAddress  ? JSON.stringify(colissimoAddress).slice(0, 490)  : '',
         chronoPoint:    chronoPoint       ? JSON.stringify(chronoPoint).slice(0, 490)       : '',

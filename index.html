@@ -1758,7 +1758,7 @@ footer{border-top:1px solid var(--glass-border);position:relative;z-index:2;
       </div>
       <div class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Édition Japonaise · Scellé d'origine</span></div>
       <h1><span data-i18n="hero.h1.line1">Eden Project TCG,</span><span class="grad" data-i18n="hero.h1.grad">l'investissement réinventé.</span></h1>
-      <p class="lede" data-i18n-html="hero.lede">Displays japonaises et chinoises scellées, authentifiées, <strong>expédiées depuis la France</strong>. Tarifs grossiste, vérifiées une à une, expédiées depuis La France.</p>
+      <p class="lede" data-i18n-html="hero.lede">Displays japonaises et chinoises scellées, authentifiées, <strong>expédiées depuis la France</strong>. Tarifs grossiste, vérifiées une à une.</p>
       <div class="cta-row">
         <button class="btn-primary" data-page="catalog" data-i18n="hero.cta1">Explorer le catalogue</button>
         <button class="btn-ghost" data-page="case" data-i18n="hero.cta2">Acheter en Case</button>
@@ -1799,7 +1799,7 @@ footer{border-top:1px solid var(--glass-border);position:relative;z-index:2;
             <button class="btn-primary" onclick="openModal(24)">Voir la display M6</button>
             <button class="btn-ghost" data-page="news">Toutes les nouveautés</button>
           </div>
-          <p class="hnews-note">Display japonaise bientôt en stock : réservez-la sur WhatsApp ou par e-mail.</p>
+          <p class="hnews-note">Display japonaise disponible maintenant en boutique.</p>
         </div>
       </article>
       <article class="hnews-card hnews-card--gold reveal-up">
@@ -1834,15 +1834,6 @@ footer{border-top:1px solid var(--glass-border);position:relative;z-index:2;
     })();
   </script>
 
-  <!-- Jackpot progressif -->
-  <div class="jackpot-banner" id="jackpotBanner" style="display:none">
-    <div class="jackpot-icon">🏆</div>
-    <div class="jackpot-text">
-      <div class="jackpot-title">Jackpot progressif — Display offerte</div>
-      <div class="jackpot-sub">Chaque commande contribue au jackpot. Le prochain gagnant reçoit une display JP de son choix.</div>
-    </div>
-    <div class="jackpot-val" id="jackpotVal">—</div>
-  </div>
   <div class="band" id="band">
     <div class="item reveal-up">
       <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></div>
@@ -1996,7 +1987,7 @@ loadAndRenderReviews();
   <section>
     <div class="sec-head reveal-up">
       <h2 data-i18n-html="catalog.h2">Boutique<br><em>— sélection du mois.</em></h2>
-      <div class="sub" data-i18n="catalog.sub">22 displays scellés, vérifiés par notre équipe à Brest. Prix fournisseur direct.</div>
+      <div class="sub" data-i18n="catalog.sub">Displays scellées, vérifiées par notre équipe à Brest. Prix fournisseur direct.</div>
     </div>
     <div class="catalog-wrap">
       <!-- Mystery Box Banner -->
@@ -2050,7 +2041,6 @@ loadAndRenderReviews();
         <h2 data-i18n-html="auth.h2">Un espace<br><em>taillé pour les passionnés.</em></h2>
         <p data-i18n="auth.p">Suivez votre collection, accédez aux ventes privées et à votre booster cadeau mensuel.</p>
         <ul class="auth-features">
-          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Portfolio valorisé en direct (eBay live)</li>
           <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Accès anticipé aux nouveaux arrivages</li>
           <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Booster cadeau · 1 par mois après ton 1ᵉʳ achat</li>
           <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Codes promo réservés membres</li>
@@ -2155,7 +2145,7 @@ loadAndRenderReviews();
       <div id="dash-unauth" style="text-align:center;padding:55px 20px;border:1px solid var(--glass-border);border-radius:22px;background:var(--glass)">
         <div style="font-size:46px;margin-bottom:16px;opacity:.35">📊</div>
         <div style="font-family:'Fraunces',serif;font-size:22px;margin-bottom:8px">Votre portfolio vous attend</div>
-        <p style="color:var(--text-dim);margin-bottom:22px;max-width:360px;margin-left:auto;margin-right:auto;font-size:13.5px">Créez un compte pour suivre la valeur de votre collection et ouvrir votre booster cadeau mensuel.</p>
+        <p style="color:var(--text-dim);margin-bottom:22px;max-width:360px;margin-left:auto;margin-right:auto;font-size:13.5px">Créez un compte pour suivre vos commandes et ouvrir votre booster cadeau mensuel.</p>
         <button class="btn-primary" data-page="auth">Créer un compte</button>
       </div>
       <!-- Connecté -->
@@ -2217,10 +2207,6 @@ loadAndRenderReviews();
         <!-- Stats -->
         <div class="dash-grid reveal-up">
           <div class="dash-card">
-            <div class="label" data-i18n="dash.portfolio">Valeur estimée portfolio</div>
-            <div class="value">—<span class="delta" id="dashDelta"></span></div>
-          </div>
-          <div class="dash-card">
             <div class="label" data-i18n="dash.orders.count">Commandes passées</div>
             <div class="value" id="dashOrderCount">0</div>
           </div>
@@ -2262,13 +2248,13 @@ loadAndRenderReviews();
         <div class="co-section">
           <h3><span class="num">1</span><span data-i18n="checkout.shipping_title">Livraison</span></h3>
           <div class="ship-opts">
-            <div class="ship-opt selected" data-ship="shop2shop" data-price="5.90">
+            <div class="ship-opt selected" data-ship="shop2shop" data-price="4.90">
               <div class="l"><div class="n" data-i18n="ship.shop2shop.name">📦 Relais Chronopost — Éco</div><div class="s" data-i18n="ship.shop2shop.desc">2–3 jours · Retrait en point relais Chronopost</div></div>
-              <div class="p">5,90 €</div>
+              <div class="p">4,90 €</div>
             </div>
-            <div class="ship-opt" data-ship="relais13" data-price="9.50">
+            <div class="ship-opt" data-ship="relais13" data-price="7.90">
               <div class="l"><div class="n" data-i18n="ship.relais13.name">🚀 Relais Chronopost — J+1</div><div class="s" data-i18n="ship.relais13.desc">Livraison garantie le lendemain · Retrait en point relais</div></div>
-              <div class="p">9,50 €</div>
+              <div class="p">7,90 €</div>
             </div>
             <div class="ship-opt" data-ship="europe" data-price="10.00">
               <div class="l"><div class="n" data-i18n="ship.europe.name">🇪🇺 Relais Chrono Europe</div><div class="s" data-i18n="ship.europe.desc">2–6 jours · Allemagne, Belgique, Luxembourg, Pays-Bas, Espagne, Portugal · Retrait en point relais</div></div>
@@ -2515,7 +2501,7 @@ loadAndRenderReviews();
         <h4>Les stars de l'extension</h4>
         <p><b>Méga-Rayquaza-ex</b> mène le set, entouré de <b>Méga-Golemastoc-ex</b>, <b>Méga-Sarmuraï-ex</b> et <b>Raikou-ex</b>. Les illustrations spéciales (SAR) sont visibles dans la fiche de la display M6.</p>
         <h4>Chez Eden Project TCG</h4>
-        <p>La <b>display japonaise M6 Storm Emeralda</b> arrive très bientôt en stock. Elle est déjà en ligne pour que vous puissiez la suivre : contactez-nous sur WhatsApp ou par e-mail pour la réserver.</p>
+        <p>La <b>display japonaise M6 Storm Emeralda</b> est disponible maintenant en boutique.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
           <button class="btn-primary news-cta" onclick="openModal(24)">Voir la display M6</button>
         </div>
@@ -2590,7 +2576,7 @@ loadAndRenderReviews();
         <div class="news-body">
           <div class="news-date">Mai 2026</div>
           <h3 class="news-title">SV10 — Glory Team Rocket</h3>
-          <p class="news-text">Giovanni's Mewtwo ex en SIR, Persian ex, Crobat ex… 132 cartes dont 34 secret rares. Disponible maintenant chez Eden Project TCG.</p>
+          <p class="news-text">Giovanni's Mewtwo ex en SIR, Persian ex, Crobat ex… 132 cartes dont 34 secret rares.</p>
           <div class="news-tags"><span class="news-tag">JP</span><span class="news-tag">High Demand</span></div>
           <button class="btn-primary news-cta" data-page="catalog">Voir la boutique →</button>
         </div>
@@ -2631,7 +2617,7 @@ loadAndRenderReviews();
           <h3 class="news-title">M5 — Mega Abyss Eye</h3>
           <p class="news-text">Dragapult en Mega Évolution. Nouvelle rareté MUR. 30 boosters · artworks sombres.</p>
           <div class="news-tags"><span class="news-tag">JP</span><span class="news-tag">Mega</span></div>
-          <button class="btn-primary news-cta" data-page="catalog">Commander →</button>
+          <button class="btn-primary news-cta" data-page="catalog">Voir la boutique →</button>
         </div>
       </article>
     </div>
@@ -2667,15 +2653,15 @@ loadAndRenderReviews();
         </div>
         <div class="faq-item">
           <div class="faq-q">Proposez-vous des prix de gros ? <span class="arrow">▾</span></div>
-          <div class="faq-a">Oui, notre système de prix dégressifs est visible directement sur chaque produit. Pour des commandes importantes (cases complètes), des tarifs fournisseurs exclusifs sont disponibles — consultez la page Case ou contactez-nous directement.</div>
+          <div class="faq-a">Nos prix sont uniques, quelle que soit la quantité. Pour un gros volume, <a href="mailto:contact@edenprojecttcg.com" style="color:var(--foil-1)">contactez-nous</a> : nous vous ferons un prix dégressif sur devis. Pour des cases complètes, consultez aussi la page Case.</div>
         </div>
         <div class="faq-item">
           <div class="faq-q">Comment fonctionne le booster cadeau ? <span class="arrow">▾</span></div>
           <div class="faq-a">Le booster cadeau est gratuit et se débloque après votre premier achat : vous l'ouvrez dans la chambre forte du Vault, une fois par mois. Les membres VIP en ouvrent plus souvent : chaque semaine dès 1 500 € d'achats cumulés (Gold), chaque jour dès 5 000 € (Diamond). Il contient l'un de ces gains : -5 % sur votre commande (plafonné à 15 €), la livraison offerte dès 50 €, -10 € dès 80 € d'achat ou un booster offert avec une commande d'au moins 50 €. Chaque code est à usage unique, valable 30 jours, et apparaît aussitôt dans votre espace "Mes coupons".</div>
         </div>
         <div class="faq-item">
-          <div class="faq-q">Puis-je combiner un code promo et une réduction dégressive ? <span class="arrow">▾</span></div>
-          <div class="faq-a">Non, les codes promo et les remises dégressives ne sont pas cumulables. Le système applique automatiquement la remise la plus avantageuse pour vous.</div>
+          <div class="faq-q">Puis-je cumuler plusieurs codes promo ? <span class="arrow">▾</span></div>
+          <div class="faq-a">Non, un seul code promo peut être utilisé par commande.</div>
         </div>
       </div>
       <!-- Livraison -->
@@ -2717,7 +2703,7 @@ loadAndRenderReviews();
       <!-- Avantages membres -->
       <div class="help-panel" id="help-promos">
         <p style="color:var(--text-dim);font-size:13.5px;line-height:1.7;max-width:600px;margin-bottom:28px">
-          En tant que membre Eden Project TCG, vous accédez à des réductions exclusives. Les codes sont envoyés par e-mail et gagnés dans votre booster cadeau — jamais affichés publiquement.
+          En tant que membre Eden Project TCG, vous accédez à des réductions exclusives. Les codes se gagnent dans votre booster cadeau ou sont partagés ponctuellement sur nos réseaux — jamais affichés publiquement.
         </p>
         <div style="display:flex;flex-direction:column;gap:14px;max-width:640px">
           <div style="padding:18px 20px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-border)">
@@ -2730,14 +2716,6 @@ loadAndRenderReviews();
           </div>
           <div style="padding:18px 20px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-border)">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
-              <div style="width:36px;height:36px;border-radius:10px;background:rgba(201,168,255,.12);display:grid;place-items:center;font-size:18px">👤</div>
-              <div style="font-weight:600;font-size:14px">Code membres inscrits</div>
-              <div style="margin-left:auto;font-size:11px;color:var(--success);font-weight:700">ACTIF</div>
-            </div>
-            <div style="font-size:13px;color:var(--text-dim)">Disponible pour tous les membres connectés. Remise sur l'ensemble du catalogue sans minimum d'achat.</div>
-          </div>
-          <div style="padding:18px 20px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-border)">
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
               <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,217,127,.12);display:grid;place-items:center;font-size:18px">🎡</div>
               <div style="font-weight:600;font-size:14px">Codes du booster cadeau</div>
               <div style="margin-left:auto;font-size:11px;color:var(--foil-2);font-weight:700">EXCLUSIF</div>
@@ -2747,14 +2725,14 @@ loadAndRenderReviews();
           <div style="padding:18px 20px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-border)">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
               <div style="width:36px;height:36px;border-radius:10px;background:rgba(168,255,212,.12);display:grid;place-items:center;font-size:18px">📧</div>
-              <div style="font-weight:600;font-size:14px">Codes newsletter &amp; Instagram</div>
+              <div style="font-weight:600;font-size:14px">Codes Instagram &amp; WhatsApp</div>
               <div style="margin-left:auto;font-size:11px;color:var(--text-dim);font-weight:700">PONCTUEL</div>
             </div>
-            <div style="font-size:13px;color:var(--text-dim)">Des offres flash et codes exclusifs partagés uniquement avec nos abonnés. Inscrivez-vous pour ne rien manquer.</div>
+            <div style="font-size:13px;color:var(--text-dim)">Des offres flash et codes exclusifs partagés avec notre communauté. Suivez-nous sur <a href="https://www.instagram.com/edenprojecttcg/" target="_blank" rel="noopener" style="color:var(--foil-1)">Instagram</a> et rejoignez notre <a href="https://chat.whatsapp.com/IedpRoR8f43CjH0Y4MTNR2" target="_blank" rel="noopener" style="color:var(--foil-1)">groupe WhatsApp</a> pour ne rien manquer.</div>
           </div>
         </div>
         <div style="margin-top:20px;padding:14px 18px;border-radius:12px;background:rgba(127,217,255,.05);border:1px solid rgba(127,217,255,.15)">
-          <div style="font-size:12.5px;color:var(--text-dim)">ℹ️ Les codes promo ne sont pas cumulables avec les remises dégressives automatiques. Le système applique toujours la remise la plus avantageuse.</div>
+          <div style="font-size:12.5px;color:var(--text-dim)">ℹ️ Un seul code promo par commande. Les codes du booster cadeau sont à usage unique et valables 30 jours.</div>
         </div>
       </div>
     </div>
@@ -2802,7 +2780,7 @@ loadAndRenderReviews();
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Article 8 — Litiges</h4>
         <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">En cas de litige, le client peut contacter Eden Project TCG à l'adresse contact@edenprojecttcg.com. À défaut de résolution amiable, le litige relèvera de la compétence des tribunaux français. Les présentes CGV sont régies par le droit français.</p>
       </div>
-      <p style="font-size:12px;color:var(--text-dimmer);text-align:center;padding-top:8px">Dernière mise à jour : mai 2026</p>
+      <p style="font-size:12px;color:var(--text-dimmer);text-align:center;padding-top:8px">Dernière mise à jour : décembre 2026</p>
     </div>
   </section>
 </div>
@@ -2820,6 +2798,7 @@ loadAndRenderReviews();
         <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">
           <strong style="color:var(--text)">Eden Project TCG</strong><br>
           Nom légal : Stalin Vincent (Eden Project)<br>
+          Adresse : 22 rue Louis le Guen de Kerangall, 29200 Brest, France<br>
           Forme juridique : Entrepreneur individuel — Micro-entreprise<br>
           Activité : Vente à distance sur catalogue spécialisé (NAF 47.91B)<br>
           SIRET : <span style="color:var(--text)">751 021 304 00025</span><br>
@@ -2845,7 +2824,7 @@ loadAndRenderReviews();
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Médiation</h4>
         <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Conformément à l'article L.612-1 du Code de la consommation, en cas de litige non résolu, le consommateur peut recourir gratuitement à la médiation. Médiateur compétent : <strong style="color:var(--text)">CM2C</strong> — Centre de Médiation de la Consommation de Conciliateurs de Justice — <a href="https://www.cm2c.net" target="_blank" rel="noopener" style="color:var(--foil-1)">www.cm2c.net</a></p>
       </div>
-      <p style="font-size:12px;color:var(--text-dimmer);text-align:center;padding-top:8px">Dernière mise à jour : mai 2026</p>
+      <p style="font-size:12px;color:var(--text-dimmer);text-align:center;padding-top:8px">Dernière mise à jour : décembre 2026</p>
     </div>
   </section>
 </div>
@@ -2860,11 +2839,11 @@ loadAndRenderReviews();
     <div style="max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Responsable du traitement</h4>
-        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Eden Project TCG — contact@edenprojecttcg.com — Brest, France.</p>
+        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Eden Project TCG (Vincent Stalin, entrepreneur individuel) — 22 rue Louis le Guen de Kerangall, 29200 Brest, France — contact@edenprojecttcg.com</p>
       </div>
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Données collectées</h4>
-        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Lors de la création d'un compte ou d'une commande, nous collectons : nom, adresse e-mail, historique des commandes, points de fidélité. Aucune donnée bancaire n'est stockée sur nos serveurs (traitement délégué à Stripe). Les adresses de livraison sont collectées par Stripe lors du paiement.</p>
+        <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">Lors de la création d'un compte ou d'une commande, nous collectons : nom, adresse e-mail, téléphone, adresse de livraison, historique des commandes, points de fidélité. Aucune donnée bancaire n'est stockée sur nos serveurs (traitement délégué à Stripe). L'adresse de livraison et le téléphone sont saisis sur le site, conservés avec la commande et transmis au transporteur pour l'expédition du colis.</p>
       </div>
       <div class="dash-orders" style="padding:28px 32px">
         <h4 style="font-family:'Fraunces',serif;font-size:17px;font-weight:500;margin-bottom:14px;color:var(--foil-1)">Finalités du traitement</h4>
@@ -2887,10 +2866,12 @@ loadAndRenderReviews();
         <p style="font-size:13.5px;color:var(--text-dim);line-height:1.75">
           <strong style="color:var(--text)">Stripe Inc.</strong> — traitement des paiements par carte<br>
           <strong style="color:var(--text)">Vercel Inc.</strong> — hébergement et base de données<br>
-          <strong style="color:var(--text)">Resend</strong> — envoi des emails transactionnels
+          <strong style="color:var(--text)">Resend</strong> — envoi des emails transactionnels<br>
+          <strong style="color:var(--text)">Boxtal</strong> — création des expéditions et des bordereaux<br>
+          <strong style="color:var(--text)">Chronopost / Colissimo (groupe La Poste)</strong> — livraison des colis
         </p>
       </div>
-      <p style="font-size:12px;color:var(--text-dimmer);text-align:center;padding-top:8px">Dernière mise à jour : mai 2026</p>
+      <p style="font-size:12px;color:var(--text-dimmer);text-align:center;padding-top:8px">Dernière mise à jour : décembre 2026</p>
     </div>
   </section>
 </div>
@@ -2960,13 +2941,13 @@ loadAndRenderReviews();
       <span>Revendeur Pro &amp; Fournisseur</span>
       <span class="hi">Authenticité certifiée sur chaque produit</span>
       <span>Expédition depuis Brest · France</span>
-      <span>22 displays en stock · Prix fournisseur</span>
+      <span>Displays JP &amp; CN scellées · Prix fournisseur</span>
       <span>Booster cadeau · Codes promo membres</span>
       <span><span class="brand-eden">Eden Project</span> <span class="brand-tcg"><span class="t">T</span><span class="c">C</span><span class="g">G</span></span></span>
       <span>Revendeur Pro &amp; Fournisseur</span>
       <span class="hi">Authenticité certifiée sur chaque produit</span>
       <span>Expédition depuis Brest · France</span>
-      <span>22 displays en stock · Prix fournisseur</span>
+      <span>Displays JP &amp; CN scellées · Prix fournisseur</span>
       <span>Booster cadeau · Codes promo membres</span>
     </div>
   </div>
@@ -3101,12 +3082,12 @@ loadAndRenderReviews();
     <div class="su-confetti">
       <span>✦</span><span>⭐</span><span>✨</span><span>✦</span><span>⭐</span>
     </div>
-    <span class="su-icon">🎡</span>
+    <span class="su-icon">🎁</span>
     <div class="su-badge">✦ Premier achat confirmé</div>
-    <h2 class="su-title">Ton <span>tour de roue</span><br>est débloqué !</h2>
-    <p class="su-sub">Merci pour ta confiance.<br>Ton <strong>booster cadeau</strong> est débloqué : ouvre-le dans le Vault pour gagner une <strong>réduction, la livraison offerte ou un booster</strong> !</p>
-    <p class="su-detail">Retrouve la roue dans ton espace membre · Tirage mensuel gratuit</p>
-    <button class="su-cta" id="suCtaBtn">🎡 Tourner la roue maintenant</button>
+    <h2 class="su-title">Ton <span>booster cadeau</span><br>est débloqué !</h2>
+    <p class="su-sub">Merci pour ta confiance.<br>Ouvre-le dans le Vault pour gagner une <strong>réduction, la livraison offerte ou un booster</strong> !</p>
+    <p class="su-detail">Retrouve-le dans ton espace membre · 1 booster cadeau par mois</p>
+    <button class="su-cta" id="suCtaBtn">🎁 Ouvrir mon booster cadeau</button>
     <button class="su-skip" id="suSkipBtn">J'y reviendrai plus tard</button>
   </div>
 </div>
@@ -3131,14 +3112,14 @@ loadAndRenderReviews();
       'nav.account':'Mon compte','nav.search':'Rechercher…',
       'hero.badge':'Revendeur Pro & Fournisseur','hero.eyebrow':'Édition Japonaise · Scellé d\'origine',
       'hero.h1.line1':'Eden Project TCG,','hero.h1.grad':'l\'investissement réinventé.',
-      'hero.lede':'Displays japonaises et chinoises scellées, authentifiées, <strong>expédiées depuis la France</strong>. Tarifs grossiste, vérifiées une à une, expédiées depuis La France.',
+      'hero.lede':'Displays japonaises et chinoises scellées, authentifiées, <strong>expédiées depuis la France</strong>. Tarifs grossiste, vérifiées une à une.',
       'hero.cta1':'Explorer le catalogue','hero.cta2':'Acheter en Case',
       'band.1.h4':'Authenticité certifiée','band.1.p':'Chaque produit vérifié avant expédition.',
       'band.2.h4':'Logistique blindée','band.2.p':'Emballage sécurisé, suivi Chronopost.',
       'band.3.h4':'Support privé','band.3.p':'Un accompagnement collectionneur dédié.',
       'band.4.h4':'Revendeur Pro','band.4.p':'Tarifs fournisseurs & accès stock direct.',
       'catalog.h2':'Boutique<br><em>— sélection du mois.</em>',
-      'catalog.sub':'22 displays scellés, vérifiés par notre équipe à Brest. Prix fournisseur direct.',
+      'catalog.sub':'Displays scellées, vérifiées par notre équipe à Brest. Prix fournisseur direct.',
       'catalog.filter.all':'Tous','catalog.filter.jp':'🇯🇵 Japonais','catalog.filter.cn':'🇨🇳 Chinois',
       'catalog.no_results':'Aucun produit trouvé.',
       'mystery.title':'Eden Mystery Box',
@@ -3261,14 +3242,14 @@ loadAndRenderReviews();
       'nav.account':'My Account','nav.search':'Search…',
       'hero.badge':'Pro Reseller & Wholesaler','hero.eyebrow':'Japanese Edition · Factory Sealed',
       'hero.h1.line1':'Eden Project TCG,','hero.h1.grad':'investing, reimagined.',
-      'hero.lede':'Sealed Japanese & Chinese displays, authenticated, <strong>shipped from France</strong>. Wholesale pricing, verified one by one, dispatched from France.',
+      'hero.lede':'Sealed Japanese & Chinese displays, authenticated, <strong>shipped from France</strong>. Wholesale pricing, verified one by one.',
       'hero.cta1':'Browse the catalogue','hero.cta2':'Buy a Case',
       'band.1.h4':'Certified Authenticity','band.1.p':'Every product checked before shipping.',
       'band.2.h4':'Secure Logistics','band.2.p':'Reinforced packaging, tracked delivery.',
       'band.3.h4':'Private Support','band.3.p':'Dedicated collector assistance.',
       'band.4.h4':'Pro Reseller','band.4.p':'Wholesale pricing & direct stock access.',
       'catalog.h2':'Shop<br><em>— monthly selection.</em>',
-      'catalog.sub':'22 sealed displays, verified by our team. Direct wholesale pricing.',
+      'catalog.sub':'Sealed displays, verified by our team in Brest. Direct wholesale pricing.',
       'catalog.filter.all':'All','catalog.filter.jp':'🇯🇵 Japanese','catalog.filter.cn':'🇨🇳 Chinese',
       'catalog.no_results':'No products found.',
       'mystery.title':'Eden Mystery Box',
@@ -3540,9 +3521,10 @@ window.addEventListener('load', () => {
      sinon tous les produits comptaient « en stock » avant que les stocks n'arrivent.
      Même règle que le badge « Bientôt de retour » : stock admin à 0 = indisponible. */
   window.updateFilterCounts = function updateFilterCounts(){
-    const total = products.filter(p=>p.price!==null).length;
-    const jp = products.filter(p=>p.lang==='jp'&&p.price!==null).length;
-    const cn = products.filter(p=>p.lang==='cn'&&p.price!==null).length;
+    // Compte toutes les fiches affichées (y compris « prix sur demande »), comme la grille
+    const total = products.length;
+    const jp = products.filter(p=>p.lang==='jp').length;
+    const cn = products.filter(p=>p.lang==='cn').length;
     const inStock = products.filter(p=>p.price!==null&&!(p.stock!=null&&p.stock===0)).length;
     window._filterCounts = {total, jp, cn, inStock};
     document.querySelectorAll('.chip[data-filter="all"]').forEach(c=>c.textContent=`${t('catalog.filter.all')} (${total})`);
@@ -3635,21 +3617,6 @@ window.addEventListener('load', () => {
     if(flashTimerInterval) return;
     updateFlashTimers();
     flashTimerInterval = setInterval(updateFlashTimers, 1000);
-  }
-
-  /* ══ JACKPOT ══ */
-  async function initJackpot() {
-    try {
-      const r = await fetch('/api/stats');
-      if(!r.ok) return;
-      const d = await r.json();
-      const banner = document.getElementById('jackpotBanner');
-      const val = document.getElementById('jackpotVal');
-      if(banner && d.jackpot > 0) {
-        val.textContent = d.jackpot.toFixed(0) + ' €';
-        banner.style.display = 'flex';
-      }
-    } catch {}
   }
 
   /* ══ FOND ANIMÉ : ÉVOLI SOUS LE CIEL BLEU (WebGL) ══
@@ -4003,7 +3970,6 @@ void main(){
       if(page==='checkout'){loadProductOverrides().then(renderCheckout);document.getElementById('coStep3Num')?.classList.remove('active');}
       if(page==='graded') setTimeout(initHoloCards,80);
       if(page==='dashboard') renderDashboard();
-      if(page==='home') initJackpot();
       // Re-observe reveal-up elements in new page
       nxt.querySelectorAll('.reveal-up').forEach(el=>{
         el.style.opacity=''; el.style.transform=''; revealObs.observe(el);
@@ -4355,7 +4321,7 @@ void main(){
     ov.style.display='flex';
     document.getElementById('suCtaBtn').onclick=()=>{
       ov.style.display='none';
-      go('dashboard');
+      location.href='/vault?gift=1';
     };
     document.getElementById('suSkipBtn').onclick=()=>{ov.style.display='none';};
   }
@@ -4909,7 +4875,7 @@ void main(){
     const sub=cart.reduce((s,i)=>s+i.unitPrice*i.qty,0);
     const discounted=sub*(1-effPct(sub)/100);
     const _selShipMode=document.querySelector('.ship-opt.selected')?.dataset.ship;
-    const ship=(shipPromo&&_selShipMode==='mr')?0:currentShip;
+    const ship=(shipPromo&&_selShipMode==='shop2shop')?0:currentShip;
     document.getElementById('cartSub').textContent=sub.toFixed(2).replace('.',',')+' €';
     document.getElementById('cartTotal').textContent=(discounted+ship).toFixed(2).replace('.',',')+' €';
     saveCart();
@@ -5133,11 +5099,14 @@ void main(){
   })();
 
   /* ══ VIP TIER ══ */
+  // Avantages réels uniquement (05/12/2026) : la fréquence du booster cadeau (lib/gift.js → cooldownOf).
+  // Les anciennes promesses (remises -3 %/-5 %, livraison offerte dès 150 €, roue bonus, display à 10 000 €)
+  // n'avaient jamais été mises en place : retirées.
   function getVipTier(totalSpent){
-    if(totalSpent>=5000) return {label:'💎 Diamond',cls:'vip-diamond',perks:'Accès prioritaire nouveautés · Remise permanente -5% · Display offerte à 10 000€'};
-    if(totalSpent>=1500) return {label:'🥇 Gold',cls:'vip-gold',perks:'Livraison offerte dès 150€ · Roue bonus mensuelle · Early access JP'};
-    if(totalSpent>=500)  return {label:'🥈 Silver',cls:'vip-silver',perks:'Remise -3% automatique · Newsletter early access'};
-    return {label:'🥉 Bronze',cls:'vip-bronze',perks:'Points fidélité × 2 sur la roue · Accès aux codes promo membres'};
+    if(totalSpent>=5000) return {label:'💎 Diamond',cls:'vip-diamond',perks:'1 booster cadeau par jour'};
+    if(totalSpent>=1500) return {label:'🥇 Gold',cls:'vip-gold',perks:'1 booster cadeau par semaine'};
+    if(totalSpent>=500)  return {label:'🥈 Silver',cls:'vip-silver',perks:'1 booster cadeau par mois · Gold dès 1 500 € : 1 par semaine'};
+    return {label:'🥉 Bronze',cls:'vip-bronze',perks:'1 booster cadeau par mois après ton 1ᵉʳ achat'};
   }
 
   function renderOrderHistory(orders){
@@ -5828,7 +5797,7 @@ void main(){
       const data=await res.json();
       if(data.url){
         const _sub=cart.reduce((s,i)=>s+i.unitPrice*i.qty,0);
-        const _tot=((_sub*(1-effPct(_sub)/100))+((shipPromo&&currentShipMode==='mr')?0:currentShip)).toFixed(2).replace('.',',')+' €';
+        const _tot=((_sub*(1-effPct(_sub)/100))+((shipPromo&&currentShipMode==='shop2shop')?0:currentShip)).toFixed(2).replace('.',',')+' €';
         sessionStorage.setItem('eden_pending_total',_tot);
         if(data.sessionId) sessionStorage.setItem('eden_pending_ref','EDN-'+data.sessionId.slice(-6).toUpperCase());
         // Redirection dans le même onglet — le panier est sauvé en localStorage
@@ -5916,8 +5885,8 @@ void main(){
     const opts=document.querySelectorAll('.ship-opt');
     // Mapping mode → valeur de prix depuis la config KV admin
     const priceMap={
-      'shop2shop': cfg.shop2shop ?? 5.90,
-      'relais13':  cfg.relais13  ?? 9.50,
+      'shop2shop': cfg.shop2shop ?? cfg.relay ?? 4.90,
+      'relais13':  cfg.relais13  ?? cfg.colissimo ?? 7.90,
       'europe':    cfg.europe    ?? 10.00,
       'outremer':  cfg.outremer  ?? 20.00,
       // rétrocompatibilité
@@ -6167,7 +6136,6 @@ void main(){
   loadProductOverrides().then(()=>renderGrid('all'));
   renderCart();
 
-  initJackpot();
   (()=>{
     let startPage='home';
     try{

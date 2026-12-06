@@ -77,11 +77,6 @@ async function handler(req, res) {
         items: orderItems,
       };
 
-      // Jackpot progressif : 1€ par commande alimente le pool (incrbyfloat = atomique)
-      try {
-        await kv.incrbyfloat('jackpot:pool', 1);
-      } catch {}
-
       // ── Opérations KV critiques (échec → 500 pour que Stripe retente) ──
       if (email) {
         const key = `user:${email.toLowerCase().trim()}`;

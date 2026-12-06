@@ -7,6 +7,7 @@
     { "src": "devis.html", "use": "@vercel/static" },
     { "src": "vault.html", "use": "@vercel/static" },
     { "src": "image/**", "use": "@vercel/static" },
+    { "src": "sound/**", "use": "@vercel/static" },
     { "src": "api/*.js", "use": "@vercel/node", "config": { "nodeVersion": "18.x" } }
   ],
   "routes": [
@@ -18,6 +19,7 @@
     { "src": "/api/confirm-delete", "dest": "/api/confirm-delete.js" },
     { "src": "/api/(.*)", "dest": "/api/$1.js" },
     { "src": "/image/(.*)", "dest": "/image/$1" },
+    { "src": "/sound/(.*)", "dest": "/sound/$1" },
     { "src": "/admin", "dest": "/admin.html" },
     { "src": "/devis", "dest": "/devis.html" },
     { "src": "/vault/?", "dest": "/vault.html" },
