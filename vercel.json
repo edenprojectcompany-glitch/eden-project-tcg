@@ -7,6 +7,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "favicon.ico",
+      "use": "@vercel/static"
+    },
+    {
       "src": "fonts/**",
       "use": "@vercel/static"
     },
@@ -128,6 +132,14 @@
     {
       "src": "/sitemap.xml",
       "dest": "/sitemap.xml"
+    },
+    {
+      "src": "/((?:display|coffret)-pokemon-[a-z0-9-]+)/?",
+      "dest": "/api/produit.js?slug=$1"
+    },
+    {
+      "src": "/favicon.ico",
+      "dest": "/favicon.ico"
     },
     {
       "src": "/admin",
