@@ -2,31 +2,148 @@
   "version": 2,
   "name": "site-premium-tcg",
   "builds": [
-    { "src": "index.html", "use": "@vercel/static" },
-    { "src": "robots.txt", "use": "@vercel/static" },
-    { "src": "sitemap.xml", "use": "@vercel/static" },
-    { "src": "admin.html", "use": "@vercel/static" },
-    { "src": "devis.html", "use": "@vercel/static" },
-    { "src": "vault.html", "use": "@vercel/static" },
-    { "src": "image/**", "use": "@vercel/static" },
-    { "src": "sound/**", "use": "@vercel/static" },
-    { "src": "api/*.js", "use": "@vercel/node", "config": { "nodeVersion": "18.x" } }
+    {
+      "src": "index.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "fonts/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "js/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "robots.txt",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "sitemap.xml",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "admin.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "devis.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "vault.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "image/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "sound/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "api/*.js",
+      "use": "@vercel/node",
+      "config": {
+        "nodeVersion": "18.x"
+      }
+    }
   ],
   "routes": [
-    { "src": "/(.*)", "has": [{ "type": "host", "value": "edenprojecttcg.com" }], "dest": "https://www.edenprojecttcg.com/$1", "status": 301 },
-    { "src": "/api/stripe-webhook", "dest": "/api/stripe-webhook.js" },
-    { "src": "/api/verify-email", "dest": "/api/verify-email.js" },
-    { "src": "/api/resend-verify", "dest": "/api/resend-verify.js" },
-    { "src": "/api/request-delete", "dest": "/api/request-delete.js" },
-    { "src": "/api/confirm-delete", "dest": "/api/confirm-delete.js" },
-    { "src": "/api/(.*)", "dest": "/api/$1.js" },
-    { "src": "/image/(.*)", "dest": "/image/$1" },
-    { "src": "/sound/(.*)", "dest": "/sound/$1" },
-    { "src": "/robots.txt", "dest": "/robots.txt" },
-    { "src": "/sitemap.xml", "dest": "/sitemap.xml" },
-    { "src": "/admin", "dest": "/admin.html" },
-    { "src": "/devis", "dest": "/devis.html" },
-    { "src": "/vault/?", "dest": "/vault.html" },
-    { "src": "/(.*)", "dest": "/index.html" }
+    {
+      "src": "/(.*)",
+      "continue": true,
+      "headers": {
+        "Content-Security-Policy": "default-src 'self' https: data: blob:; script-src 'self' https: 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' https: 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' https: data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https:; upgrade-insecure-requests",
+        "X-Frame-Options": "DENY",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "edenprojecttcg.com"
+        }
+      ],
+      "dest": "https://www.edenprojecttcg.com/$1",
+      "status": 301
+    },
+    {
+      "src": "/api/stripe-webhook",
+      "dest": "/api/stripe-webhook.js"
+    },
+    {
+      "src": "/api/verify-email",
+      "dest": "/api/verify-email.js"
+    },
+    {
+      "src": "/api/resend-verify",
+      "dest": "/api/resend-verify.js"
+    },
+    {
+      "src": "/api/request-delete",
+      "dest": "/api/request-delete.js"
+    },
+    {
+      "src": "/api/confirm-delete",
+      "dest": "/api/confirm-delete.js"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/$1.js"
+    },
+    {
+      "src": "/fonts/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "dest": "/fonts/$1"
+    },
+    {
+      "src": "/js/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "dest": "/js/$1"
+    },
+    {
+      "src": "/image/(.*)",
+      "dest": "/image/$1"
+    },
+    {
+      "src": "/sound/(.*)",
+      "dest": "/sound/$1"
+    },
+    {
+      "src": "/robots.txt",
+      "dest": "/robots.txt"
+    },
+    {
+      "src": "/sitemap.xml",
+      "dest": "/sitemap.xml"
+    },
+    {
+      "src": "/admin",
+      "dest": "/admin.html"
+    },
+    {
+      "src": "/devis",
+      "dest": "/devis.html"
+    },
+    {
+      "src": "/vault/?",
+      "dest": "/vault.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
   ]
 }
