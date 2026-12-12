@@ -3,6 +3,8 @@
   "name": "site-premium-tcg",
   "builds": [
     { "src": "index.html", "use": "@vercel/static" },
+    { "src": "robots.txt", "use": "@vercel/static" },
+    { "src": "sitemap.xml", "use": "@vercel/static" },
     { "src": "admin.html", "use": "@vercel/static" },
     { "src": "devis.html", "use": "@vercel/static" },
     { "src": "vault.html", "use": "@vercel/static" },
@@ -20,6 +22,8 @@
     { "src": "/api/(.*)", "dest": "/api/$1.js" },
     { "src": "/image/(.*)", "dest": "/image/$1" },
     { "src": "/sound/(.*)", "dest": "/sound/$1" },
+    { "src": "/robots.txt", "dest": "/robots.txt" },
+    { "src": "/sitemap.xml", "dest": "/sitemap.xml" },
     { "src": "/admin", "dest": "/admin.html" },
     { "src": "/devis", "dest": "/devis.html" },
     { "src": "/vault/?", "dest": "/vault.html" },
