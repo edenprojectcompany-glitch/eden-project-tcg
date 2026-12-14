@@ -151,6 +151,9 @@
     },
     {
       "src": "/vault/?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
       "dest": "/vault.html"
     },
     {
