@@ -1,9 +1,10 @@
-// api/vault.js — Eden Vault intégré au site : packs mystère payés en euros (Stripe),
-// ouverture en 3D sur /vault, cartes tirées dans le stock « Cartes Vault » de l'admin.
+// api/vault.js — EdenPack intégré au site : packs mystère payés en euros (Stripe),
+// ouverture en 3D sur /vault, cartes tirées dans le stock « Cartes EdenPack » de l'admin.
 // Tant que le Vault n'est pas ouvert au public (admin), seul le code admin y donne accès.
 // Env requis : JWT_SECRET, ADMIN_CODE, STRIPE_SECRET_KEY, SITE_URL, KV_REST_API_URL, KV_REST_API_TOKEN
 //
 // GET  ?q=config                         → packs, cartes et chances (ou {closed:true})
+// GET  ?q=feed                           → dernières ouvertures (sans nom de joueur)
 // POST {action:'state'}                  → packs à ouvrir + coffre du joueur
 // POST {action:'buy', boxId, count}      → session Stripe (les packs sont crédités par le webhook)
 // POST {action:'open', boxId, count}     → ouvre des packs déjà payés
@@ -113,7 +114,7 @@ async function demoOpen(kv, { boxId, count }) {
   const src = packSource(boxId, cards, lots, saved.price > 0 ? packs : { ...packs, [boxId]: DEMO_PACKS[boxId] || saved });
   const pool = src.pool.map(c => ({ ...c, qty: Math.max(1, +c.qty || 0) }));
   const odds = packOdds(pool, src.perDraw);
-  if (!odds.ok || !odds.rows.length) throw new HttpError(409, info.sealed ? 'Aucun lot scellé pour la démo' : 'Ajoute des cartes dans « Cartes Vault » pour essayer ce booster');
+  if (!odds.ok || !odds.rows.length) throw new HttpError(409, info.sealed ? 'Aucun lot scellé pour la démo' : 'Ajoute des cartes dans « Cartes EdenPack » pour essayer ce booster');
   const n = Math.min(MAX_OPEN, Math.max(1, Math.floor(+count || 1))) * src.draws;
   const results = [], items = {};
   for (let i = 0; i < n; i++) {
@@ -236,7 +237,7 @@ async function withStockLock(kv, fn) {
   throw new HttpError(503, 'Beaucoup d’ouvertures en même temps, réessaie dans un instant');
 }
 
-async function open(kv, user, { boxId, count }) {
+async function open(kv, user, { boxId, count }, isTest) {
   const n = Math.min(MAX_OPEN, Math.max(1, Math.floor(+count || 1)));
   const left = await kv.hincrby(K.credits(user.id), String(boxId), -n);
   if (left < 0) { await kv.hincrby(K.credits(user.id), String(boxId), n); throw new HttpError(402, 'Aucun pack à ouvrir : achète-en d’abord'); }
@@ -261,14 +262,17 @@ async function open(kv, user, { boxId, count }) {
         const r = await nextRoll(kv, user.id);
         const card = pickCard(odds.rows, r.roll);
         stock = stock.map(c => c.cardId === card.cardId ? { ...c, qty: c.qty - 1 } : c);
-        pull.push({ card, r });
+        // Intervalle de la carte tirée : permet au client de refaire le calcul (onglet « Tirage vérifiable »)
+        let lo = 0; for (const c of odds.rows) { if (c.cardId === card.cardId) break; lo += c.p; }
+        pull.push({ card, r, fair: { nonce: r.nonce, roll: r.roll, lo, hi: lo + card.p, hash: r.serverHash } });
       }
       if (pull.length < src.draws) { for (const { card } of pull) stock = stock.map(c => c.cardId === card.cardId ? { ...c, qty: c.qty + 1 } : c); break; }
-      for (const { card, r } of pull) {
+      for (const { card, r, fair } of pull) {
         const uid = 'i' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
-        const owned = { uid, itemId: card.cardId, tier: card.lot, from: boxId, value: card.value, name: card.nameFr || card.name, img: playImg(card.img), rarity: card.rarity, set: card.set, number: card.number, kind: card.kind || 'card', at: Date.now() };
+        const owned = { uid, itemId: card.cardId, tier: card.lot, from: boxId, value: card.value, name: card.nameFr || card.name, img: playImg(card.img), rarity: card.rarity, set: card.set, number: card.number, kind: card.kind || 'card', at: Date.now(), fair };
         await kv.hset(K.inv(user.id), { [uid]: JSON.stringify(owned) });
-        out.push({ item: card.cardId, tier: card.lot, uid, roll: r.roll, nonce: r.nonce, clientSeed: r.clientSeed, serverHash: r.serverHash });
+        out.push({ item: card.cardId, tier: card.lot, uid, roll: r.roll, nonce: r.nonce, clientSeed: r.clientSeed, serverHash: r.serverHash,
+          feed: { name: owned.name, img: owned.img, rarity: owned.rarity, tier: owned.tier, box: boxId, at: owned.at } });
       }
       opened++;
     }
@@ -283,10 +287,16 @@ async function open(kv, user, { boxId, count }) {
   if (!results.length) throw new HttpError(409, 'Ce pack est en rupture de stock, tes packs sont conservés');
   await kv.lpush(K.history(user.id), JSON.stringify({ type: 'open', box: boxId, n: results.length, items: results.map(r => r.item), at: Date.now() }));
   await kv.ltrim(K.history(user.id), 0, 199);
+  // Dernières ouvertures affichées sur /edenpack : vraies ouvertures seulement (jamais celles de l'admin), sans aucun nom de joueur
+  if (!isTest) {
+    await kv.lpush(K.feed, ...results.map(({ feed }) => JSON.stringify(feed)));
+    await kv.ltrim(K.feed, 0, 199);
+  }
+  for (const r of results) delete r.feed;
   return { results, state: await state(kv, user) };
 }
 
-async function buy(kv, req, user, { boxId, count, embedded }) {
+async function buy(kv, req, user, { boxId, count, embedded, adult }) {
   const n = Math.min(MAX_OPEN, Math.max(1, Math.floor(+count || 1)));
   const { boxes } = await catalog(kv);
   const box = boxes.find(b => b.id === boxId);
@@ -300,6 +310,7 @@ async function buy(kv, req, user, { boxId, count, embedded }) {
     if (n > have) await kv.hincrby(K.credits(user.id), box.id, n - have);
     return { test: true, state: await state(kv, user) };
   }
+  if (adult !== true) throw new HttpError(400, 'Confirme que tu as 18 ans ou plus pour acheter ce booster');
   const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
   // Clé publique Stripe : faite pour être visible côté navigateur (la clé secrète reste dans STRIPE_SECRET_KEY)
   const PK = process.env.STRIPE_PUBLISHABLE_KEY || 'pk_live_51BrnndJwQ3fowDgxPubsf0CFPy9mWuZBEahgh0UMAaUeIAs3qcSx1gG3tThPnApmTkbyuig5Z3Vhkm9GluZGSuyy00bthfqERW';
@@ -307,7 +318,7 @@ async function buy(kv, req, user, { boxId, count, embedded }) {
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     customer_email: user.email,
-    line_items: [{ quantity: n, price_data: { currency: 'eur', unit_amount: Math.round(box.price * 100), product_data: { name: `Eden Vault — ${box.name}`, description: `${box.tagline}. La carte est conservée dans ton coffre jusqu'à ce que tu demandes l'envoi.` } } }],
+    line_items: [{ quantity: n, price_data: { currency: 'eur', unit_amount: Math.round(box.price * 100), product_data: { name: `EdenPack — ${box.name}`, description: `${box.tagline}. La carte est conservée dans ton coffre jusqu'à ce que tu demandes l'envoi.` } } }],
     metadata: { type: 'vault', uid: user.id, email: user.email, boxId: box.id, count: String(n) },
     // Paiement dans une fenêtre par-dessus le jeu (clé publique requise), sinon page Stripe classique
     ...(inline
@@ -349,6 +360,11 @@ module.exports = async (req, res) => {
     const opened = !!(await kv.get(K.open));
 
     if (req.method === 'GET') {
+      if (req.query && req.query.q === 'feed') {
+        const list = opened || isAdmin(req) ? await kv.lrange(K.feed, 0, 199) : [];
+        res.setHeader('Cache-Control', 'no-store');
+        return res.status(200).json({ feed: (list || []).map(parse).filter(Boolean) });
+      }
       if ((req.query && req.query.q) !== 'config') return res.status(400).json({ error: 'Requête inconnue' });
       if (req.query.gift === '1') { res.setHeader('Cache-Control', 'no-store'); return res.status(200).json({ ...(await giftConfig(kv)), open: opened }); }
       if (!opened && !isAdmin(req)) return res.status(200).json({ closed: true });
@@ -368,15 +384,15 @@ module.exports = async (req, res) => {
     if (body.action === 'open_gift') return res.status(200).json(await openGift(kv, req));
     // Démo : le booster cadeau pour tous, les autres boosters une fois le Vault ouvert (ou avec le code admin)
     if (body.action === 'demo_open') {
-      if (body.boxId !== 'gift' && !opened && !isAdmin(req)) return res.status(403).json({ error: 'Le Vault ouvre bientôt' });
+      if (body.boxId !== 'gift' && !opened && !isAdmin(req)) return res.status(403).json({ error: 'EdenPack ouvre bientôt' });
       return res.status(200).json(await demoOpen(kv, body));
     }
     if (body.action === 'state') return res.status(200).json(await state(kv, await getUser(kv, req)));
-    if (!opened && !isAdmin(req)) return res.status(403).json({ error: 'Le Vault ouvre bientôt' });
+    if (!opened && !isAdmin(req)) return res.status(403).json({ error: 'EdenPack ouvre bientôt' });
     const user = await getUser(kv, req);
     switch (body.action) {
       case 'state': return res.status(200).json(await state(kv, user));
-      case 'open': return res.status(200).json(await open(kv, user, body));
+      case 'open': return res.status(200).json(await open(kv, user, body, isAdmin(req)));
       case 'buy': return res.status(200).json(await buy(kv, req, user, body));
       case 'rotate_seed': return res.status(200).json(await rotateSeed(kv, user, body));
       default: return res.status(400).json({ error: 'Action inconnue' });

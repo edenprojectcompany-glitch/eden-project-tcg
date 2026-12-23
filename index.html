@@ -2168,10 +2168,10 @@ loadAndRenderReviews();
           </div>
           <button class="btn-ghost btn-sm" id="logoutBtn" style="margin-left:16px" data-i18n="dash.logout">Déconnexion</button>
         </div>
-        <!-- Booster cadeau (remplace la roue de la fortune) : s'ouvre dans la chambre forte du Vault -->
+        <!-- Booster cadeau (remplace la roue de la fortune) : s'ouvre sur EdenPack -->
         <div class="wheel-section gift-section reveal-up" id="giftSection">
           <h4>🎁 Booster cadeau</h4>
-          <div class="desc">Après ton premier achat, ouvre un booster cadeau dans la chambre forte du Vault. Il cache un code de réduction, la livraison offerte ou un booster à joindre à ta commande.</div>
+          <div class="desc">Après ton premier achat, ouvre un booster cadeau sur EdenPack. Il cache un code de réduction, la livraison offerte ou un booster à joindre à ta commande.</div>
           <div class="gift-row">
             <ul class="gift-odds">
               <li><b>-5 %</b> sur ta commande <small>(max 15 €)</small></li>
@@ -2663,7 +2663,7 @@ loadAndRenderReviews();
         </div>
         <div class="faq-item">
           <div class="faq-q">Comment fonctionne le booster cadeau ? <span class="arrow">▾</span></div>
-          <div class="faq-a">Le booster cadeau est gratuit et se débloque après votre premier achat : vous l'ouvrez dans la chambre forte du Vault, une fois par mois. Les membres VIP en ouvrent plus souvent : chaque semaine dès 1 500 € d'achats cumulés (Gold), chaque jour dès 5 000 € (Diamond). Il contient l'un de ces gains : -5 % sur votre commande (plafonné à 15 €), la livraison offerte dès 50 €, -10 € dès 80 € d'achat ou un booster offert avec une commande d'au moins 50 €. Chaque code est à usage unique, valable 30 jours, et apparaît aussitôt dans votre espace "Mes coupons".</div>
+          <div class="faq-a">Le booster cadeau est gratuit et se débloque après votre premier achat : vous l'ouvrez sur EdenPack, une fois par mois. Les membres VIP en ouvrent plus souvent : chaque semaine dès 1 500 € d'achats cumulés (Gold), chaque jour dès 5 000 € (Diamond). Il contient l'un de ces gains : -5 % sur votre commande (plafonné à 15 €), la livraison offerte dès 50 €, -10 € dès 80 € d'achat ou un booster offert avec une commande d'au moins 50 €. Chaque code est à usage unique, valable 30 jours, et apparaît aussitôt dans votre espace "Mes coupons".</div>
         </div>
         <div class="faq-item">
           <div class="faq-q">Puis-je cumuler plusieurs codes promo ? <span class="arrow">▾</span></div>
@@ -3092,7 +3092,7 @@ loadAndRenderReviews();
     <span class="su-icon">🎁</span>
     <div class="su-badge">✦ Premier achat confirmé</div>
     <h2 class="su-title">Ton <span>booster cadeau</span><br>est débloqué !</h2>
-    <p class="su-sub">Merci pour ta confiance.<br>Ouvre-le dans le Vault pour gagner une <strong>réduction, la livraison offerte ou un booster</strong> !</p>
+    <p class="su-sub">Merci pour ta confiance.<br>Ouvre-le sur EdenPack pour gagner une <strong>réduction, la livraison offerte ou un booster</strong> !</p>
     <p class="su-detail">Retrouve-le dans ton espace membre · 1 booster cadeau par mois</p>
     <button class="su-cta" id="suCtaBtn">🎁 Ouvrir mon booster cadeau</button>
     <button class="su-skip" id="suSkipBtn">J'y reviendrai plus tard</button>
@@ -6171,6 +6171,8 @@ void main(){
         startPage=saved;
       }
     }catch{}
+    // liens du pied de page de EdenPack (/#cgv, /#legal, /#privacy)
+    if(['#cgv','#legal','#privacy'].includes(location.hash)) startPage=location.hash.slice(1);
     go(startPage);
     // arrivée depuis une page produit Google (/?produit=11) : ouvre la fiche du produit dans la boutique
     try{

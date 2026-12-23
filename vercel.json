@@ -39,6 +39,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "edenpack.html",
+      "use": "@vercel/static"
+    },
+    {
       "src": "image/**",
       "use": "@vercel/static"
     },
@@ -155,6 +159,13 @@
         "X-Robots-Tag": "noindex, nofollow"
       },
       "dest": "/vault.html"
+    },
+    {
+      "src": "/edenpack(?:/.*)?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "dest": "/edenpack.html"
     },
     {
       "src": "/(.*)",

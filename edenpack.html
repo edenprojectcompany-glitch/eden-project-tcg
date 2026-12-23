@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EdenPack</title>
+<meta name="description" content="EdenPack : boosters mystère à ouvrir en 3D, avec de vraies cartes Pokémon japonaises en stock et des chances affichées avant l'achat.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050507">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{
+  color-scheme:dark;
+  --ob:#050507;--s1:#0d0c10;--s2:#15131a;--line:rgba(255,255,255,.09);--line2:rgba(217,178,106,.4);
+  --txt:#f6f3ec;--mute:#aaa59b;--gold:#d9b26a;--gold2:#f3d9a0;--ink:#1a1206;
+  --serif:'Fraunces',Georgia,serif;--sans:'Manrope',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1);
+  --goldbg:linear-gradient(135deg,#fff1c9,var(--gold) 50%,#b98a3c);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%}
+body{background:var(--ob);color:var(--txt);font:500 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+h1:focus{outline:none}
+.num{font-variant-numeric:tabular-nums}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+h1,h2,.pname{font-family:var(--serif);font-weight:700;letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(30px,4.2vw,46px)}
+h3{font-size:18px;font-weight:800;line-height:1.3}
+.mute{color:var(--mute)}
+.lead{color:var(--mute);font-size:18px;max-width:46ch;text-wrap:pretty}
+.lnk{color:var(--gold2);font-weight:700;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.lnk:hover{text-decoration-color:currentColor}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:16px;font-weight:800;transition:filter .2s,border-color .2s,transform .3s var(--ease);white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.gold{background:var(--goldbg);color:var(--ink)}
+.gold:hover{filter:brightness(1.07)}
+.ghost{border:1px solid var(--line);background:var(--s2)}
+.ghost:hover{border-color:var(--line2)}
+.sm{min-height:44px;padding:0 18px;font-size:14.5px;border-radius:13px}
+
+/* En-tête */
+.ann{display:block;background:var(--goldbg);color:var(--ink);text-align:center;font-weight:700;font-size:14px;padding:7px 16px}
+.ann u{text-underline-offset:3px}
+header{position:sticky;top:0;z-index:20;background:rgba(5,5,7,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:28px;height:72px}
+.logo{line-height:1;flex:none}
+.logo b{display:block;font:800 23px/1 var(--serif);color:var(--gold2)}
+.logo small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:4px}
+nav{display:flex;gap:4px;flex:1}
+nav a{padding:9px 14px;border-radius:12px;font-size:14.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+nav a:hover{color:var(--txt)}
+nav a[aria-current]{background:rgba(217,178,106,.16);color:var(--gold2)}
+.acts{display:flex;gap:10px;align-items:center}
+.burger{display:none;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);place-items:center}
+.burger i,.burger i::before,.burger i::after{content:'';display:block;width:18px;height:2px;border-radius:2px;background:var(--txt)}
+.burger i{position:relative}.burger i::before,.burger i::after{position:absolute;left:0}.burger i::before{top:-6px}.burger i::after{top:6px}
+
+/* Sachet : photo du modèle 3D (js/booster3d.js), remplacée par le modèle lui-même sur la fiche */
+.pk{position:relative;width:100%;aspect-ratio:909/1639;filter:drop-shadow(0 26px 30px rgba(0,0,0,.55));transition:transform .7s var(--ease)}
+.pk img{width:100%;height:100%}
+.pk canvas{position:absolute;left:-30%;top:-10%;width:160%;height:120%;cursor:grab;touch-action:pan-y}
+.pk canvas:active{cursor:grabbing}
+.pk.pk3d{filter:none}
+.pk.pk3d img{visibility:hidden}
+.pkbar{display:flex;gap:8px;justify-content:center;margin-top:22px;position:relative;white-space:nowrap}
+.pkbar button,#vBar button{min-height:44px;padding:0 16px;border-radius:13px;border:1px solid var(--line);background:var(--s1);font-size:14px;font-weight:700}
+.pkbar button:hover,#vBar button:hover{border-color:var(--gold2);color:var(--gold2)}
+html:has(#dView[open]){overflow:hidden}
+#dView{inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:radial-gradient(60% 55% at 50% 46%,color-mix(in srgb,var(--a,#d9b26a) 30%,#08080b),#050507)}
+#vBox{position:absolute;inset:0}
+#vBox canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#vBox canvas:active{cursor:grabbing}
+#vBar{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;align-items:center;white-space:nowrap;padding:6px;border-radius:19px;background:#0d0c10;border:1px solid var(--line)}
+#vBar button{border-color:transparent;min-width:48px}
+#vBar output{min-width:52px;text-align:center;font-weight:700;font-size:14px}
+#vTip{position:absolute;top:26px;left:24px;right:84px;color:var(--mute);font-size:14px;pointer-events:none;z-index:1}
+#dView .x{background:rgba(17,17,20,.86);z-index:1}
+a:hover>.pk,.hero .pk:hover{transform:translateY(-6px) rotate(-1.5deg)}
+
+/* Accueil */
+.hero{position:relative;overflow:clip;border-bottom:1px solid var(--line)}
+.hero::before{content:'';position:absolute;inset:0;background:url(/image/vault3d/mew.jpg) 60% 40%/cover;opacity:.26;mask:linear-gradient(90deg,transparent 18%,#000 75%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:30px;min-height:min(740px,calc(100dvh - 110px));padding-block:48px}
+.hero h1{font-size:clamp(42px,5.7vw,74px)}
+.hero h1 em{font-style:italic;color:var(--gold2)}
+.hero .lead{margin:22px 0 30px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.stage{position:relative;aspect-ratio:1;width:100%;max-width:590px;margin-inline:auto}
+.stage>a{position:absolute;left:28%;top:12%;width:45%;z-index:2;rotate:-3deg}
+.fly{position:absolute;width:23%;border-radius:4.5%;box-shadow:0 18px 40px rgba(0,0,0,.6);aspect-ratio:.716;object-fit:cover}
+.fly:nth-of-type(1){left:1%;top:13%;rotate:-13deg}
+.fly:nth-of-type(2){right:0;top:4%;rotate:12deg}
+.fly:nth-of-type(3){left:5%;bottom:3%;rotate:9deg;width:20%}
+.fly:nth-of-type(4){right:-1%;bottom:0;rotate:7deg;width:28%;z-index:3}
+.stage.packs>a{top:6%}
+.stage.packs .side{position:absolute;width:31%;top:26%;opacity:.85}
+.stage.packs .side:nth-of-type(1){left:2%;rotate:-13deg}.stage.packs .side:nth-of-type(2){right:0;rotate:11deg}
+section.sec{padding-block:clamp(64px,8vw,104px)}
+.sec+.sec:not(.end){padding-top:0}
+.hd{display:grid;grid-template-columns:1.3fr 1fr;gap:20px 40px;align-items:end;margin-bottom:38px}
+
+.live{border-bottom:1px solid var(--line);background:var(--s1);overflow:clip}
+.live .wrap{display:flex;align-items:center;gap:22px;padding-block:18px}
+.live strong{flex:none;font-size:14.5px}
+.track{overflow:hidden;flex:1;mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.track>div{display:flex;gap:12px;width:max-content}
+.track.run>div{animation:run var(--d,50s) linear infinite}
+.track:hover>div{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-50%)}}
+.op{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 10px;border:1px solid var(--line);border-radius:16px;background:var(--s2);min-width:236px}
+.op img{width:46px;aspect-ratio:.716;object-fit:contain;border-radius:4px}
+.op b{display:block;font-size:14.5px;line-height:1.3}
+.op span{font-size:13px;color:var(--mute)}
+
+.gift{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;padding:28px 34px;border:1px solid var(--line2);border-radius:24px;background:linear-gradient(100deg,rgba(217,178,106,.2),rgba(217,178,106,.04) 60%),var(--s1)}
+.gift .pk{width:92px;margin-block:-14px;rotate:-6deg}
+.gift h2{font-size:27px;margin-bottom:6px}
+
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}
+.bx{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 24px 28px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(90% 55% at 50% 30%,color-mix(in srgb,var(--a) 24%,transparent),transparent),var(--s1);transition:border-color .3s}
+.bx:hover{border-color:color-mix(in srgb,var(--a) 55%,transparent)}
+.bx>a:first-child{width:min(190px,62%);margin-bottom:26px}
+.pname{font-size:27px}
+.bx p{color:var(--mute);font-size:15px;margin:6px 0 18px}
+.buyrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:auto}
+.price{font-size:23px;font-weight:800}
+.feat{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:20px;border:1px solid var(--line);border-radius:28px;background:radial-gradient(60% 90% at 24% 50%,color-mix(in srgb,var(--a) 34%,transparent),transparent),var(--s1);padding:44px}
+.feat>a{width:min(270px,72%);margin-inline:auto;rotate:-3deg}
+.feat .pname{font-size:clamp(34px,4.4vw,52px)}
+.feat p{color:var(--mute);margin:12px 0 18px;max-width:44ch}
+.minis{display:flex;margin-bottom:24px}
+.minis img{height:84px;width:auto;border-radius:4px;margin-right:-10px;rotate:-4deg;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.minis img:nth-child(even){rotate:5deg}
+
+.scroller{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.hit{flex:0 0 196px;scroll-snap-align:start}
+.hit img,.card img{width:100%;aspect-ratio:.716;object-fit:contain;border-radius:10px;background:var(--s2)}
+.hit b,.card b{display:block;margin-top:12px;font-size:15px;line-height:1.3}
+.hit span,.card span{font-size:13.5px;color:var(--mute)}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:22px;background:var(--s1);padding:26px 24px 30px;display:flex;flex-direction:column}
+.steps li::before{content:counter(s);font:700 34px/1 var(--serif);color:var(--gold)}
+.steps h3{margin:54px 0 8px;font-size:20px}
+.steps p{color:var(--mute);font-size:15px}
+
+.trust{display:grid;grid-template-columns:1fr 1.15fr;gap:40px 70px;align-items:start}
+.trust h2{margin-bottom:18px}.trust .lead{margin-bottom:28px}
+.checks{list-style:none}
+.checks li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:20px 0;border-top:1px solid var(--line)}
+.checks li:last-child{border-bottom:1px solid var(--line)}
+.checks p{color:var(--mute);font-size:15px;grid-column:1}
+.checks svg{width:24px;color:var(--gold2);grid-area:1/2/3/3;align-self:center}
+.end{text-align:center;border-top:1px solid var(--line);background:radial-gradient(50% 100% at 50% 100%,rgba(217,178,106,.2),transparent)}
+.end h2{font-size:clamp(38px,6vw,66px);margin-bottom:28px}
+
+/* Pages intérieures */
+.crumb{padding-top:30px;font-size:14px;color:var(--mute)}
+.crumb a{text-decoration:underline;text-underline-offset:3px}
+.top{padding:18px 0 42px;display:grid;gap:14px}
+.top h1{font-size:clamp(40px,5.4vw,64px)}
+
+.det{display:grid;grid-template-columns:1.12fr 1fr;gap:56px;padding-block:28px 20px;align-items:start}
+.show{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;align-items:center;padding:34px 0 40px;background:radial-gradient(48% 52% at 36% 45%,color-mix(in srgb,var(--a) 34%,transparent),transparent)}
+.pkbar[hidden]{display:none}
+.show>div{min-width:0}
+.show>div:first-child{width:78%;margin-inline:auto}
+.hits img{width:100%;aspect-ratio:.716;object-fit:contain;border-radius:9px}
+.hits h3{font-size:15px;margin-bottom:12px}
+.hits b{display:block;margin-top:12px;line-height:1.3}
+.hits .pct{color:var(--gold2);font-weight:700;font-size:15px}
+.pager{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--mute)}
+.pager span{white-space:nowrap}
+.pager button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--s2);font-size:20px;line-height:1}
+.pager button:hover{border-color:var(--line2)}
+.last h3{margin-bottom:12px}
+.last .op{margin-bottom:8px;width:100%}
+.buy h1{font-size:clamp(42px,5vw,62px);margin:8px 0 12px}
+.strip{display:flex;align-items:center;gap:14px;margin:22px 0 16px;padding:14px 16px;border:1px solid var(--line2);border-radius:16px;background:rgba(217,178,106,.09);font-size:14.5px;line-height:1.4}
+.strip svg{width:34px;flex:none;color:var(--gold2)}
+.strip span{display:block;color:var(--mute)}
+.two{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px}
+.pan{margin-top:20px;padding:22px;border:1px solid var(--line);border-radius:24px;background:var(--s1)}
+.pan h3{font-size:15px;margin-bottom:12px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.pick a{display:grid;justify-items:center;text-align:center;padding:14px 6px 12px;border:1px solid var(--line);border-radius:16px;background:var(--s2);font-size:13.5px;line-height:1.35}
+.pick .pk{width:52px;margin-bottom:10px;filter:none}
+.pick a[aria-current]{border-color:var(--gold);background:rgba(217,178,106,.13)}
+.pick b{display:block}
+.qh{display:flex;justify-content:space-between;align-items:baseline}
+.qty{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;margin-bottom:16px}
+.qty button{min-height:46px;border-radius:12px;font-weight:800;color:var(--mute)}
+.qty button:hover{color:var(--txt)}
+.qty button[aria-pressed=true]{background:var(--txt);color:var(--ob)}
+.cta{width:100%;justify-content:space-between;min-height:60px;font-size:18px}
+.cta.mid{justify-content:center}
+.pan .note{font-size:14px;color:var(--mute);margin-top:14px;line-height:1.5}
+.pan .btn+.btn{margin-top:10px;width:100%}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.facts div{padding:16px;border:1px solid var(--line);border-radius:16px;font-size:14px;color:var(--mute);line-height:1.4}
+.facts b{display:block;color:var(--txt);font-size:15px}
+.odds{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--s1)}
+.od{display:grid;grid-template-columns:minmax(150px,1.1fr) 2fr 86px;gap:20px;align-items:center;padding:20px 26px;border-bottom:1px solid var(--line)}
+.od:last-child{border:0}
+.od b{display:block}.od small{font-size:13.5px;color:var(--mute)}
+.od .g{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.od .g i{display:block;height:100%;min-width:3px;background:var(--goldbg);border-radius:8px}
+.od .num{text-align:right;font-weight:800;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px}
+.card{text-align:left;min-width:0}
+.card .p{color:var(--gold2);font-weight:700}
+button.card:hover img{outline:1px solid var(--line2)}
+
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.toc a{padding:9px 15px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;color:var(--mute)}
+.toc a:hover{color:var(--txt);border-color:var(--line2)}
+.art{display:grid;grid-template-columns:1fr 1.7fr;gap:20px 60px;padding:44px 0;border-top:1px solid var(--line)}
+.art h2{font-size:27px;line-height:1.15}
+.art p{margin-bottom:14px;color:var(--mute);max-width:64ch}.art p b{color:var(--txt)}
+.hash{display:block;padding:12px 14px;border-radius:12px;background:var(--s2);font:13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;margin-bottom:16px}
+.vf{list-style:none;font-size:14.5px;margin:12px 0}
+.vf li{padding:12px 0;border-top:1px solid var(--line);color:var(--mute)}.vf b{color:var(--txt)}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:23px 0;font-weight:800;font-size:18px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--s2);font-size:20px;font-weight:600}
+details[open] summary::after{content:'–';background:var(--goldbg);color:var(--ink)}
+details p{color:var(--mute);max-width:68ch;padding-bottom:26px}
+
+.ready{display:grid;gap:10px;margin-bottom:44px}
+.ready>div{display:flex;align-items:center;gap:18px;padding:16px 20px;border:1px solid var(--line2);border-radius:18px;background:rgba(217,178,106,.08)}
+.ready .pk{width:46px;filter:none;flex:none}
+.ready>div>b{flex:1}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.tools button{padding:0 16px;min-height:44px;border-radius:12px;border:1px solid var(--line);font-size:14.5px;font-weight:700;color:var(--mute)}
+.tools button[aria-pressed=true]{background:var(--txt);color:var(--ob)}
+.empty{padding:70px 24px;text-align:center;border:1px dashed var(--line);border-radius:24px}
+.empty h2{font-size:30px;margin-bottom:10px}.empty p{color:var(--mute);margin:0 auto 24px;max-width:44ch}
+
+/* Fenêtres */
+dialog{margin:auto;width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);border:1px solid var(--line);border-radius:26px;background:var(--s1);color:var(--txt);padding:30px;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(3,3,5,.78)}
+dialog h2{font-size:30px;margin:0 48px 8px 0}
+dialog .x{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);font-size:18px}
+dialog .cta{margin-top:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:15px;margin:0 54px 24px 0}
+.tabs button{min-height:42px;border-radius:11px;font-weight:700;font-size:14.5px;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--txt);color:var(--ob)}
+.fld{display:block;margin-top:14px;font-size:14px;font-weight:700}
+.fld input{display:block;width:100%;height:50px;margin-top:6px;padding:0 15px;border-radius:13px;border:1px solid var(--line);background:var(--ob);font-size:16px;font-weight:500}
+.err{color:#ff9c8f;font-size:14.5px;min-height:22px;margin-top:12px}
+.sum{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:18px;padding:16px 0;margin:16px 0;border-block:1px solid var(--line)}
+.ok{display:flex;gap:12px;font-size:15px;line-height:1.45;cursor:pointer}
+.ok input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+#dPay{width:min(560px,calc(100% - 20px));padding:24px 18px}
+#dCard img{max-height:52dvh;margin:0 auto 18px;border-radius:12px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:50;background:var(--txt);color:var(--ob);font-weight:700;padding:13px 20px;border-radius:14px;max-width:calc(100% - 32px)}
+
+footer{border-top:1px solid var(--line);background:var(--s1);padding:52px 0 34px;font-size:14.5px;color:var(--mute)}
+.fg{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:32px}
+.fg h3{font-size:14.5px;color:var(--txt);margin-bottom:8px}
+.fg a:not(.logo){display:block;padding:5px 0}.fg a:not(.logo):hover{color:var(--txt)}
+.fg p{margin-top:16px;max-width:36ch}
+.leg{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;line-height:1.6}
+.gate{min-height:62dvh;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:60px 20px}
+.gate h1{font-size:clamp(38px,6vw,62px)}
+.gate form{display:flex;gap:8px;margin-top:14px}.gate input{height:44px;width:180px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:var(--s1)}
+
+@media (max-width:1140px){
+  .burger{display:grid}
+  nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:12px 20px 20px;background:var(--ob);border-bottom:1px solid var(--line)}
+  nav.on{display:flex}
+  nav a{padding:14px;font-size:17px}
+  .acts{margin-left:auto}
+}
+@media (max-width:960px){
+  .steps{grid-template-columns:1fr 1fr}
+  .det{grid-template-columns:minmax(0,1fr);gap:16px}
+  .det>div:first-child{display:contents}.last{order:3;margin-top:20px}
+  .trust,.art{grid-template-columns:1fr}
+  .fg{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .hero .wrap{grid-template-columns:1fr;min-height:0;padding-block:20px 48px;gap:18px}
+  .stage{order:-1;max-width:350px}
+  .hero::before{mask:linear-gradient(#000 30%,transparent 72%)}
+  .hero .btn{flex:1}
+  .hd{grid-template-columns:1fr;margin-bottom:28px}
+  .gift{grid-template-columns:auto 1fr;padding:22px;gap:16px}.gift .btn{grid-column:1/-1}.gift .pk{width:70px;margin:0}.gift h2{font-size:23px}
+  .feat{grid-template-columns:1fr;padding:30px 24px;background:radial-gradient(100% 45% at 50% 25%,color-mix(in srgb,var(--a) 34%,transparent),transparent),var(--s1)}
+  .steps li{padding:20px 18px 22px}.steps h3{margin-top:26px;font-size:18px}
+  .show{gap:16px;padding:20px 0 28px}.pkbar{display:grid;margin-top:16px}.pkbar[hidden]{display:none}.pager{gap:8px}.pager button{width:40px}
+  .od{grid-template-columns:1fr auto;gap:10px;padding:17px 18px}.od .g{grid-row:2;grid-column:1/-1}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .bar{height:64px;gap:12px}
+  .live strong{display:none}
+  .hide{display:none!important}
+}
+@media (max-width:460px){.steps{grid-template-columns:1fr}.steps h3{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}.track{overflow-x:auto}}
+</style>
+</head>
+<body>
+<a class="ann" id="ann" href="/vault?gift=1">Un booster cadeau t’attend après ton premier achat en boutique. <u>Le découvrir</u></a>
+<header><div class="wrap bar">
+  <a class="logo" href="/edenpack"><b>EdenPack</b><small>par Eden Project TCG</small></a>
+  <nav id="nav" aria-label="Navigation principale">
+    <a href="/edenpack/boosters">Boosters</a><a href="/edenpack#comment">Comment ça marche</a><a href="/edenpack/transparence">Transparence</a><a href="/edenpack/faq">FAQ</a><a href="/edenpack/collection">Ma collection</a><a href="/">Boutique</a>
+  </nav>
+  <div class="acts" id="acts"></div>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
+</div></header>
+<main id="app"></main>
+<footer><div class="wrap">
+  <div class="fg">
+    <div><a class="logo" href="/edenpack"><b>EdenPack</b><small>par Eden Project TCG</small></a><p>Boosters mystère avec de vraies cartes Pokémon japonaises, gardées et expédiées depuis Brest.</p></div>
+    <div><h3>EdenPack</h3><a href="/edenpack/boosters">Boosters</a><a href="/edenpack/collection">Ma collection</a><a href="/">Boutique</a></div>
+    <div><h3>Aide</h3><a href="/edenpack/transparence">Transparence</a><a href="/edenpack/faq">FAQ</a><a href="mailto:contact@edenprojecttcg.com">Nous écrire</a></div>
+    <div><h3>Informations</h3><a href="/#cgv">CGV</a><a href="/#legal">Mentions légales</a><a href="/#privacy">Confidentialité</a></div>
+  </div>
+  <p class="leg">Réservé aux personnes de 18 ans ou plus. Le contenu des boosters est tiré au hasard : fixe-toi un budget et n’essaie jamais de rattraper une dépense. Joueurs Info Service : 09 74 75 13 13 (appel non surtaxé). EdenPack n’est affilié ni à Nintendo, ni à The Pokémon Company. Les boosters mystère Eden ne sont pas des boosters Pokémon officiels.</p>
+</div></footer>
+
+<dialog id="dAuth" aria-labelledby="aT"><button class="x" data-x aria-label="Fermer">✕</button>
+  <div class="tabs"><button type="button" data-m="login">Connexion</button><button type="button" data-m="register">Inscription</button></div>
+  <h2 id="aT"></h2><p class="mute">Le même compte que la boutique Eden.</p>
+  <form id="aF" novalidate>
+    <label class="fld" id="fN">Prénom<input name="name" autocomplete="given-name"></label>
+    <label class="fld">E-mail<input name="email" type="email" autocomplete="email"></label>
+    <label class="fld">Mot de passe<input name="password" type="password" id="aP"></label>
+    <div class="err" id="aE" role="alert"></div>
+    <button class="btn gold cta mid" id="aS" style="margin-top:4px"></button>
+  </form></dialog>
+<dialog id="dBuy" aria-labelledby="bT"><button class="x" data-x aria-label="Fermer">✕</button>
+  <h2 id="bT">Avant de payer</h2><p class="mute" id="bW"></p>
+  <div class="sum"><span id="bL"></span><span class="num" id="bP"></span></div>
+  <label class="ok"><input type="checkbox" id="bA"><span>J’ai 18 ans ou plus et je sais que le contenu est tiré au hasard.</span></label>
+  <div class="err" id="bE" role="alert"></div>
+  <button class="btn gold cta mid" id="bG" style="margin-top:0" disabled>Continuer vers le paiement</button></dialog>
+<dialog id="dPay" aria-labelledby="pT"><button class="x" data-x aria-label="Fermer">✕</button><h2 id="pT">Paiement</h2><p class="mute" style="margin-bottom:16px">Sécurisé par Stripe</p><div id="pM"></div></dialog>
+<dialog id="dDone" aria-labelledby="dT"><button class="x" data-x aria-label="Fermer">✕</button><h2 id="dT"></h2><p class="mute" id="dP"></p><a class="btn gold cta mid" id="dG">Ouvrir en 3D</a></dialog>
+<dialog id="dView" aria-label="Booster en grand"><p id="vTip"></p><div id="vBox"></div><div id="vBar"><button id="vFlip">Retourner</button><button id="vOut" aria-label="Dézoomer">−</button><output id="vZ">×1</output><button id="vIn" aria-label="Zoomer">+</button></div><button class="x" data-x aria-label="Fermer">✕</button></dialog>
+<dialog id="dCard" aria-label="Détail du lot"><button class="x" data-x aria-label="Fermer">✕</button><div id="cB"></div></dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = n => (+n || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+const pct = p => p > 0 && p < .0001 ? '< 0,01 %' : (p * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' %';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sum = l => l.reduce((a, r) => a + r.p, 0);
+const BASE = '/edenpack';
+const S = { cfg: null, st: null, feed: [], token: null, user: null, n: 1, hit: 0, filter: '' };
+try { S.token = localStorage.getItem('edn_token') || sessionStorage.getItem('edn_token_ss'); S.user = JSON.parse(localStorage.getItem('edn_user') || 'null'); } catch {}
+
+const code = () => { try { return sessionStorage.getItem('eden_admin_code') || ''; } catch { return ''; } };
+const heads = () => ({ ...(S.token ? { Authorization: 'Bearer ' + S.token } : {}), ...(code() ? { 'X-Admin-Code': code() } : {}) });
+const load = q => fetch('/api/vault?q=' + q, { headers: heads() }).then(r => { if (!r.ok) throw new Error('Chargement impossible'); return r.json(); });
+async function api(action, body = {}) {
+  const r = await fetch('/api/vault', { method: 'POST', headers: { 'Content-Type': 'application/json', ...heads() }, body: JSON.stringify({ action, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { if (r.status === 401) logout(); throw new Error(r.status < 500 && j.error || 'Une erreur est survenue, réessaie dans un instant.'); }
+  return j;
+}
+const RAR = { AR: ['AR', 'Art Rare, illustration pleine carte'], SAR: ['SAR', 'Special Art Rare, la plus recherchée'], SR: ['SR', 'Super Rare'], UR: ['UR', 'Ultra Rare dorée'], RR: ['RR', 'Double Rare, carte ex'], BOOSTER: ['Booster scellé', 'Booster officiel, jamais ouvert'], BOOSTER30: ['Booster 30 ans', 'Booster officiel de la collection 30 ans'], DISPLAY: ['Display scellée', 'Boîte complète de boosters'] };
+const rar = r => (RAR[r] || [r || ''])[0], rarNote = r => (RAR[r] || [])[1] || '';
+const item = id => S.cfg.items[id] || {};
+const ref = it => [it.set, it.number].filter(Boolean).join(' ');
+const box = id => S.cfg.boxes.find(b => b.id === id);
+const hue = b => esc((b.theme || [])[0] || '#d9b26a');
+const bonusOf = b => b.bonus.filter(r => !b.table.length || b.table.some(x => x.p > 0 && item(x.itemId).rarity === r));   // bonus vraiment en stock
+const hitsOf = b => [...b.table].sort((x, y) => x.p - y.p);
+const unit = b => b.draws > 1 ? `${b.draws} boosters scellés` : '1 vraie carte';
+const have = b => (S.st?.credits || {})[b.id] || 0;
+const totalReady = () => Object.values(S.st?.credits || {}).reduce((a, n) => a + n, 0);
+const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+const link3d = (b, n) => `/vault?box=${b.id}${n > 1 ? '&n=' + n : ''}`;
+const GIFT = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h34v20H7zM4 13h40v8H4zM24 13v28M24 13c-4-9-15-9-13-3 1 3 8 3 13 3Zm0 0c4-9 15-9 13-3-1 3-8 3-13 3Z"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+const pack = (b, small) => `<div class="pk"><img src="/image/edenpack/${b.id}${small ? '-s' : ''}.webp" alt="Booster ${esc(b.name)}" width="720" height="1298"></div>`;
+const packLink = b => `<a href="${BASE}/boosters/${b.id}" aria-label="Voir ${esc(b.name)}">${pack(b)}</a>`;
+const crumb = (...l) => `<div class="crumb"><a href="${BASE}">Accueil</a>${l.map(([t, u]) => ' / ' + (u ? `<a href="${u}">${t}</a>` : esc(t))).join('')}</div>`;
+const opRow = o => `<div class="op">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy">` : ''}<div><b>${esc(o.name)}</b><span>${esc(rar(o.rarity))}, ${ago(o.at)}</span></div></div>`;
+const buyRow = b => `<div class="buyrow"><span class="price num">${eur(b.price)}</span><a class="btn ${b.available ? 'gold' : 'ghost'} sm" href="${BASE}/boosters/${b.id}">${b.available ? 'Voir le booster' : 'Bientôt disponible'}</a></div>`;
+const card = b => `<article class="bx" style="--a:${hue(b)}">${packLink(b)}<h3 class="pname">${esc(b.name)}</h3><p>${esc(b.tagline)}</p>${buyRow(b)}</article>`;
+const feature = b => `<article class="feat" style="--a:${hue(b)}">${packLink(b)}<div><h3 class="pname">${esc(b.name)}</h3><p>${esc(b.tagline)}. Séries possibles : ${esc((b.contents || []).join(', '))}.</p><div class="minis">${hitsOf(b).slice(0, 5).map(r => `<img src="${esc(item(r.itemId).img)}" alt="" loading="lazy">`).join('')}</div>${buyRow(b)}</div></article>`;
+const giftBand = () => `<section class="wrap sec"><div class="gift"><div class="pk"><img src="/image/edenpack/gift-s.webp" alt="" width="300" height="541"></div><div><h2>Ton booster cadeau</h2><p class="mute">Après ton premier achat en boutique, ouvre un booster gratuit chaque mois : réduction, livraison offerte ou booster à joindre à ta commande.</p></div><a class="btn gold sm" href="/vault?gift=1">Voir mon cadeau</a></div></section>`;
+const STEPS = [['Choisis ton booster', 'Le prix, les cartes possibles et leurs chances sont affichés avant l’achat.'], ['Déchire-le en 3D', 'Tu attrapes le sachet et tu le déchires toi-même, sur ton écran.'], ['Garde ta carte', 'Elle sort de notre stock et rejoint ta collection. Personne d’autre ne peut l’obtenir.'], ['Reçois-la chez toi', 'Tes cartes sont gardées à Brest. La demande d’envoi arrive bientôt.']];
+
+const VIEWS = {
+  home() {
+    const bs = S.cfg.boxes, main = bs.find(b => b.available && b.draws < 2) || bs[0];
+    const fly = [...new Set(bs.filter(b => b.draws < 2).flatMap(b => hitsOf(b).map(r => item(r.itemId).img)))].filter(Boolean).slice(0, 4);
+    const others = bs.filter(b => b !== main);
+    const big = S.feed.filter(o => ['epic', 'legendary'].includes(o.tier) && Date.now() - o.at < 6048e5).slice(0, 12);
+    const live = S.feed.slice(0, 14), loop = live.length > 5;
+    return ['EdenPack', `
+    <section class="hero"><div class="wrap"><div><h1 tabindex="-1">Déchire le booster. <em>Garde la vraie carte.</em></h1>
+      <p class="lead">Des boosters mystère à ouvrir en 3D. Chaque tirage sort une vraie carte japonaise de notre stock, et elle est à toi.</p>
+      <div class="row"><a class="btn gold" href="${BASE}/boosters">Choisir un booster</a><a class="btn ghost" href="/vault?demo=1">Essayer gratuitement</a></div></div>
+      <div class="stage ${fly.length > 3 ? '' : 'packs'}">${fly.length > 3 ? fly.map(s => `<img class="fly" src="${esc(s)}" alt="">`).join('') : others.slice(0, 2).map(b => `<div class="side">${pack(b)}</div>`).join('')}${packLink(main)}</div></div></section>
+    ${live.length ? `<section class="live" aria-label="Dernières ouvertures"><div class="wrap"><strong>Dernières ouvertures</strong><div class="track ${loop ? 'run' : ''}" style="--d:${live.length * 5}s"><div>${live.map(opRow).join('')}${loop ? `<div aria-hidden="true" style="display:contents">${live.map(opRow).join('')}</div>` : ''}</div></div></div></section>` : ''}
+    ${giftBand()}
+    <section class="wrap sec"><div class="hd"><h2>Choisis ton booster</h2><p class="lead">Une carte rare garantie, ou deux boosters officiels scellés.</p></div><div class="boxes">${bs.map(card).join('')}</div></section>
+    ${big.length ? `<section class="wrap sec"><div class="hd"><h2>Les plus beaux tirages de la semaine</h2></div><div class="scroller" tabindex="0" aria-label="Plus beaux tirages">${big.map(o => `<div class="hit"><img src="${esc(o.img)}" alt="" loading="lazy"><b>${esc(o.name)}</b><span>${esc(rar(o.rarity))}, ${ago(o.at)}</span></div>`).join('')}</div></section>` : ''}
+    <section class="wrap sec" id="comment"><div class="hd"><h2>Comment ça marche</h2><p class="lead">L’ouverture se passe en ligne. La carte, elle, est bien réelle.</p></div><ol class="steps">${STEPS.map(([t, p]) => `<li><h3>${t}</h3><p>${p}</p></li>`).join('')}</ol></section>
+    <section class="wrap sec trust"><div><h2>Tu sais ce que tu ouvres</h2><p class="lead">Aucune carte cachée, aucune chance inventée. Tout est affiché avant de payer.</p><a class="btn ghost" href="${BASE}/transparence">Lire le détail</a></div>
+      <ul class="checks">${[['Chances exactes', 'Le pourcentage de chaque carte, recalculé selon le stock.'], ['Cartes réelles', 'Un lot affiché est un lot que nous avons en stock.'], ['Tirage vérifiable', 'Tu peux contrôler toi-même chaque résultat.'], ['Payé en euros', 'Pas de monnaie virtuelle ni de solde à recharger.']].map(([t, p]) => `<li><h3>${t}</h3><p>${p}</p>${CHECK}</li>`).join('')}</ul></section>
+    <section class="end sec"><div class="wrap"><h2>À toi d’ouvrir</h2><a class="btn gold" href="${BASE}/boosters">Choisir un booster</a></div></section>`];
+  },
+  boosters() {
+    const f = S.cfg.boxes.filter(b => b.draws > 1), c = S.cfg.boxes.filter(b => b.draws < 2);
+    return ['Les boosters', `<div class="wrap">${crumb(['Boosters'])}<div class="top"><h1 tabindex="-1">Les boosters</h1><p class="lead">Cartes possibles et chances visibles avant l’achat, sur chaque fiche.</p></div>
+      ${f.map(feature).join('')}</div><section class="wrap sec"><div class="hd"><h2>Une carte rare garantie</h2><p class="lead">Un booster, une carte japonaise. Jamais de carte commune.</p></div><div class="boxes">${c.map(card).join('')}</div></section>`];
+  },
+  booster(id) {
+    const b = box(id); if (!b) return VIEWS.lost();
+    const hits = hitsOf(b), groups = Object.entries(hits.reduce((g, r) => ((g[item(r.itemId).rarity] ||= []).push(r), g), {})).sort((x, y) => sum(x[1]) - sum(y[1]));
+    const last = S.feed.filter(o => o.box === id).slice(0, 5), h = have(b), per = b.draws > 1 ? 'par tirage' : 'par booster';
+    return [b.name, `<div class="wrap" style="--a:${hue(b)}">${crumb(['Boosters', BASE + '/boosters'], [b.name])}
+    <div class="det"><div><div class="show"><div id="p3">${pack(b)}<div class="pkbar" hidden><button data-flip>Retourner</button><button data-big>Voir en grand</button></div></div><div class="hits" id="hits"></div></div>
+      ${last.length ? `<div class="last"><h3>Dernières ouvertures</h3>${last.map(opRow).join('')}</div>` : ''}</div>
+      <div class="buy"><p class="mute">1 booster = ${unit(b)}</p><h1 tabindex="-1">${esc(b.name)}</h1><p class="lead">${esc(b.tagline)}${bonusOf(b).length && b.bonusPct ? `, et une chance de tirer mieux\u00a0: ${esc(bonusOf(b).map(rar).join(' ou '))}` : ''}.</p>
+      <a class="strip" href="/vault?gift=1">${GIFT}<div><b>Un booster cadeau chaque mois</b><span>Après ton premier achat en boutique</span></div></a>
+      <div class="two"><a class="lnk" href="#chances">Voir les chances</a><a class="lnk" href="${BASE}/transparence#verifier">Tirage vérifiable</a></div>
+      <div class="pan"><h3>Choix du booster</h3><div class="pick">${S.cfg.boxes.map(x => `<a href="${BASE}/boosters/${x.id}" ${x === b ? 'aria-current="true"' : ''}>${pack(x, 1)}<b>${esc(x.name)}</b><span class="num mute">${eur(x.price)}</span></a>`).join('')}</div>
+        <div id="order"></div></div>
+      <div class="facts"><div><b>${unit(b)}</b>dans chaque booster</div><div><b>100 % physique</b>gardé en stock à Brest</div><div><b>Ouverture en 3D</b>quand tu veux</div><div><b>Édition ${b.draws > 1 ? 'JP et CN' : 'japonaise'}</b>authentique</div></div>
+      </div></div></div>
+    <section class="wrap sec" id="chances"><div class="hd"><h2>Tes chances</h2><p class="lead">${b.table.length ? `Chances ${per}, selon le stock du moment. Total : 100 %.` : 'La liste et les chances exactes s’afficheront ici avant toute vente.'}</p></div>
+      ${b.table.length ? `<div class="odds">${groups.map(([r, l]) => `<div class="od"><div><b>${esc(rar(r))}</b><small>${esc(rarNote(r))}</small></div><div class="g"><i style="width:${sum(l) * 100}%"></i></div><span class="num">${pct(sum(l))}</span></div>`).join('')}</div>
+      ${b.draws > 1 ? `<p class="mute" style="margin-top:16px">Ce booster fait ${b.draws} tirages, chacun avec ces chances.</p>` : ''}` : ''}</section>
+    ${b.table.length ? `<section class="wrap sec"><div class="hd"><h2>Ce que tu peux obtenir</h2><p class="lead">${hits.length} lot${hits.length > 1 ? 's' : ''} en jeu, du plus rare au plus fréquent.</p></div><div class="cards">${hits.map(r => { const it = item(r.itemId); return `<div class="card"><img src="${esc(it.img)}" alt="" loading="lazy"><b>${esc(it.short || it.name)}</b><span>${esc([rar(it.rarity), ref(it)].filter(Boolean).join(', '))}</span><br><span class="p num">${pct(r.p)}</span></div>`; }).join('')}</div></section>` : ''}`, () => { S.hit = 0; drawHits(b); drawOrder(b); live3d(b); }];
+  },
+  transparence() {
+    const A = [['ouverture', 'Une ouverture', '<p>Un booster mystère Eden donne droit à un tirage dans notre stock réel. Mystère AR et Mystère EX contiennent <b>une seule carte</b>. Le Booster Légende contient <b>deux boosters officiels scellés</b>.</p><p>Le tirage a lieu quand tu ouvres le sachet, pas quand tu paies.</p>'],
+      ['achat', 'Acheter plusieurs boosters', '<p>Tu peux en prendre jusqu’à 5 à la fois. Ils restent sur ton compte jusqu’à ce que tu les ouvres. Si le stock s’épuise avant ton ouverture, tes boosters sont conservés.</p>'],
+      ['chances', 'Les chances', '<p>Chaque lot a sa propre chance d’être tiré. Plus il a de valeur, plus il est rare. Les chances d’une rareté sont la somme de celles de ses cartes, et le total fait toujours 100 %.</p><p>Quand une carte est gagnée, elle quitte le stock. <b>Les chances sont donc recalculées après chaque ouverture</b>, et celles qui comptent sont celles du moment où tu ouvres.</p>'],
+      ['prix', 'La valeur des cartes', '<p>Nous n’affichons pas de valeur en euros, car le prix du marché change chaque jour. <b>La carte obtenue peut valoir moins que le prix du booster.</b> Achète pour le plaisir de collectionner, pas pour gagner de l’argent.</p>'],
+      ['collection', 'Ta collection et l’envoi', '<p>Ta collection contient uniquement des lots qui t’appartiennent, retirés de notre stock. La demande d’envoi depuis la collection arrive bientôt.</p>'],
+      ['verifier', 'Vérifier un tirage', `<p>Avant tes ouvertures, notre serveur choisit un code secret et te montre son empreinte. S’il changeait ce code, l’empreinte ne correspondrait plus. Révèle-le quand tu veux : ton navigateur refait alors le calcul de chaque tirage.</p><div id="fair"></div>`],
+      ['limites', 'Garder le contrôle', '<p>EdenPack est réservé aux personnes de <b>18 ans ou plus</b>. Fixe-toi un budget avant d’ouvrir, fais des pauses, et n’essaie jamais de récupérer une dépense.</p><p>Si le jeu devient un problème, Joueurs Info Service répond au 09 74 75 13 13, de 8 h à 2 h (appel non surtaxé).</p>']];
+    return ['Transparence', `<div class="wrap">${crumb(['Transparence'])}<div class="top"><h1 tabindex="-1">Transparence</h1><p class="lead">Ce qui se passe vraiment, de l’achat à ta collection.</p></div><div class="toc">${A.map(([i, t]) => `<a href="#${i}">${t}</a>`).join('')}</div>${A.map(([i, t, h]) => `<section class="art" id="${i}"><h2>${t}</h2><div>${h}</div></section>`).join('')}</div>`, drawFair];
+  },
+  faq() {
+    const Q = [['Qu’est-ce qu’un booster mystère Eden ?', 'Un tirage au sort dans notre stock, présenté comme un sachet à déchirer en 3D. Ce n’est pas un booster Pokémon officiel. Le Booster Légende, lui, contient deux vrais boosters officiels scellés.'],
+      ['Combien de cartes y a-t-il dans un booster ?', 'Une seule dans Mystère AR et Mystère EX. Deux boosters scellés dans le Booster Légende.'],
+      ['Les cartes sont-elles réelles ?', 'Oui. Ce sont des cartes japonaises que nous avons en stock à Brest. Une carte gagnée est retirée du stock et t’est réservée.'],
+      ['Puis-je en acheter plusieurs ?', 'Oui, jusqu’à 5 par achat. Tu les ouvres ensuite quand tu veux, ensemble ou séparément.'],
+      ['Comment sont calculées les chances ?', 'À partir du stock et de la valeur de chaque carte : plus elle vaut cher, plus elle est rare. Le pourcentage exact est affiché sur la fiche de chaque booster.'],
+      ['Puis-je revendre une carte à EdenPack ?', 'Non. Il n’y a ni rachat, ni solde, ni monnaie virtuelle. La carte est à toi.'],
+      ['Comment recevoir mes cartes ?', 'La demande d’envoi depuis ta collection arrive bientôt. En attendant, tes cartes sont gardées pour toi.'],
+      ['Comment payer ?', 'Par carte bancaire, en euros, avec Stripe. Nous ne voyons jamais ton numéro de carte.'],
+      ['Puis-je essayer sans payer ?', 'Oui. La démo ouvre un booster en 3D gratuitement. Rien n’est débité et rien n’est gagné.'],
+      ['C’est quoi le booster cadeau ?', 'Un booster gratuit, débloqué après ton premier achat dans la boutique Eden. Il contient une réduction, la livraison offerte ou un booster à joindre à une commande.'],
+      ['Comment vous contacter ?', 'Écris-nous à contact@edenprojecttcg.com.']];
+    return ['Questions fréquentes', `<div class="wrap" style="padding-bottom:90px">${crumb(['FAQ'])}<div class="top"><h1 tabindex="-1">Questions fréquentes</h1></div>${Q.map(([q, a], i) => `<details ${i ? '' : 'open'}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`];
+  },
+  collection() {
+    const head = `<div class="wrap" style="padding-bottom:90px">${crumb(['Ma collection'])}<div class="top"><h1 tabindex="-1">Ma collection</h1>`;
+    if (!S.st) return ['Ma collection', head + `</div><div class="empty"><h2>Connecte-toi pour voir tes cartes</h2><p>Tes boosters à ouvrir et tes lots gagnés t’attendent ici.</p><button class="btn gold" data-auth="login">Connexion</button></div></div>`];
+    const inv = S.st.inventory, rs = [...new Set(inv.map(o => o.rarity))], list = inv.filter(o => !S.filter || o.rarity === S.filter), todo = S.cfg.boxes.filter(have);
+    return ['Ma collection', head + `<p class="lead">${inv.length ? `${inv.length} lot${inv.length > 1 ? 's' : ''} à toi, gardé${inv.length > 1 ? 's' : ''} à Brest. La demande d’envoi arrive bientôt.` : 'Tout ce que tu gagnes arrive ici.'}</p></div>
+      ${todo.length ? `<div class="ready">${todo.map(b => `<div>${pack(b, 1)}<b>${have(b)} × ${esc(b.name)}</b><a class="btn gold sm" href="${link3d(b, Math.min(5, have(b)))}">Ouvrir</a></div>`).join('')}</div>` : ''}
+      ${inv.length ? `${rs.length > 1 ? `<div class="tools">${['', ...rs].map(r => `<button data-f="${esc(r)}" aria-pressed="${r === S.filter}">${r ? esc(rar(r)) : 'Tout'}</button>`).join('')}</div>` : ''}<div class="cards">${list.map(o => `<button class="card" data-uid="${esc(o.uid)}">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy">` : ''}<b>${esc(o.name)}</b><span>${esc([rar(o.rarity), ref(o)].filter(Boolean).join(', '))}</span></button>`).join('')}</div>`
+        : `<div class="empty"><h2>Ta première carte t’attend</h2><p>Ouvre un booster et elle apparaîtra ici.</p><a class="btn gold" href="${BASE}/boosters">Voir les boosters</a></div>`}</div>`];
+  },
+  lost: () => ['Page introuvable', `<div class="gate"><h1 tabindex="-1">Cette page n’existe pas</h1><a class="btn gold" href="${BASE}/boosters">Voir les boosters</a></div>`],
+};
+
+// Le vrai modèle 3D prend la place de la photo ; sans 3D, la photo reste
+async function live3d(b) {
+  const el = $('#p3 .pk'), bar = $('#p3 .pkbar');
+  try {
+    const { liveBooster } = await import('/js/booster3d.js'), big = () => viewBig(b, small), small = await liveBooster(el, b, { onTap: () => big() });
+    if (!small) return;
+    bar.hidden = false; $('[data-flip]', bar).onclick = small.flip; $('[data-big]', bar).onclick = big;
+  } catch {}
+}
+// Grande vue : tourner, zoomer jusqu'à ×6, lire le dos
+async function viewBig(b, small) {
+  const d = $('#dView'), el = $('#vBox'); if (d.open) return;
+  d.style.setProperty('--a', hue(b)); el.innerHTML = ''; $('#vZ').textContent = '×1';
+  $('#vTip').textContent = matchMedia('(pointer:coarse)').matches ? 'Glisse pour tourner, pince pour zoomer.' : 'Glisse pour tourner, molette pour zoomer.';
+  d.showModal(); small?.pause(true);
+  const { liveBooster } = await import('/js/booster3d.js');
+  const v = await liveBooster(el, b, { full: true, width: innerWidth < 720 ? 1400 : 2400, face: small?.back() ? 1 : 0, onZoom: z => { $('#vTip').hidden = z > 1.05; $('#vZ').textContent = '×' + (Math.round(z * 10) / 10).toString().replace('.', ','); } });
+  const end = () => { v?.stop(); small?.pause(false); d.onkeydown = null; el.innerHTML = ''; };
+  if (!v || !d.open) return end();
+  $('#vFlip').onclick = v.flip; $('#vIn').onclick = () => v.zoom(1.5); $('#vOut').onclick = () => v.zoom(1 / 1.5);
+  d.onkeydown = e => { const f = { ArrowLeft: () => v.turn(-.4), ArrowRight: () => v.turn(.4), '+': () => v.zoom(1.3), '-': () => v.zoom(1 / 1.3) }[e.key]; if (f) { e.preventDefault(); f(); } };
+  d.addEventListener('close', end, { once: true });
+}
+// ── Fiche booster ─────────────────────────────────────────────
+function drawHits(b) {
+  const l = hitsOf(b).slice(0, 5), el = $('#hits'); if (!l.length) { el.innerHTML = '<h3>Cartes à venir</h3><p class="mute">Le contenu sera affiché avant la mise en vente.</p>'; return; }
+  const r = l[S.hit], it = item(r.itemId);
+  el.innerHTML = `<h3>Les plus rares</h3><img src="${esc(it.img)}" alt="${esc(it.name)}"><b>${esc(it.short || it.name)}</b><span class="pct num">${esc(rar(it.rarity))}, ${pct(r.p)}</span>${l.length > 1 ? `<div class="pager"><button aria-label="Précédente">‹</button><span class="num">${S.hit + 1} / ${l.length}</span><button aria-label="Suivante">›</button></div>` : ''}`;
+  $$('.pager button', el).forEach((x, i) => x.onclick = () => { S.hit = (S.hit + (i ? 1 : -1) + l.length) % l.length; drawHits(b); $$('.pager button', el)[i].focus(); });
+}
+function drawOrder(b) {
+  const h = have(b), el = $('#order');
+  el.innerHTML = `${h ? `<a class="btn gold cta" href="${link3d(b, Math.min(5, h))}"><span>Ouvrir en 3D</span><span>${h} payé${h > 1 ? 's' : ''}</span></a><div style="height:22px"></div>` : ''}
+    <div class="qh"><h3>Nombre de boosters</h3><span class="num mute">${eur(b.price)} l’unité</span></div>
+    <div class="qty" role="group" aria-label="Nombre de boosters">${[1, 2, 3, 4, 5].map(n => `<button aria-pressed="${n === S.n}">×${n}</button>`).join('')}</div>
+    <button class="btn ${h ? 'ghost' : 'gold'} cta" id="buy" ${b.available ? '' : 'disabled'}><span>${b.available ? 'Acheter' : 'Bientôt disponible'}</span><span class="num">${eur(b.price * S.n)}</span></button>
+    <a class="btn ghost" href="/vault?demo=1&box=${b.id}">Essayer gratuitement</a>
+    <p class="note">Paiement unique par carte. Tes boosters restent sur ton compte jusqu’à leur ouverture.</p>`;
+  $$('.qty button', el).forEach((x, i) => x.onclick = () => { S.n = i + 1; drawOrder(b); $$('.qty button')[i].focus(); });
+  $('#buy').onclick = () => buy(b);
+}
+let after = null, pay = null;
+async function buy(b) {
+  if (!S.st) { after = () => buy(b); return auth('login'); }
+  if (b.test) { try { S.st = (await api('buy', { boxId: b.id, count: S.n })).state; location.href = link3d(b, S.n); } catch (e) { toast(e.message); } return; }
+  $('#bW').textContent = `${b.tagline}. La carte obtenue peut valoir moins que le prix du booster.`;
+  if (b.draws > 1) $('#bW').textContent = `${b.tagline}. Leur valeur peut être inférieure au prix payé.`;
+  $('#bL').textContent = `${S.n} × ${b.name}`; $('#bP').textContent = eur(b.price * S.n);
+  $('#bA').checked = false; $('#bG').disabled = true; $('#bE').textContent = '';
+  $('#bG').onclick = () => checkout(b, S.n);
+  $('#dBuy').showModal();
+}
+$('#bA').onchange = e => { $('#bG').disabled = !e.target.checked; };
+const stripeJs = () => window.Stripe ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://js.stripe.com/v3/'; s.onload = ok; s.onerror = () => ko(new Error('Le paiement ne charge pas. Réessaie dans un instant.')); document.head.append(s); });
+async function checkout(b, n) {
+  const g = $('#bG'); g.disabled = true; g.textContent = 'Préparation du paiement…';
+  try {
+    const r = await api('buy', { boxId: b.id, count: n, embedded: true, adult: $('#bA').checked });
+    if (r.url) { location.href = r.url; return; }
+    await stripeJs();
+    const before = totalReady();
+    pay = await Stripe(r.publishableKey).initEmbeddedCheckout({ fetchClientSecret: async () => r.clientSecret, onComplete: () => { $('#dPay').close(); paid(b, n, before); } });
+    $('#dBuy').close(); $('#dPay').showModal(); pay.mount('#pM');
+  } catch (e) { $('#bE').textContent = e.message; }
+  g.disabled = !$('#bA').checked; g.textContent = 'Continuer vers le paiement';
+}
+$('#dPay').addEventListener('close', () => { pay?.destroy(); pay = null; });
+async function paid(b, n, before) {
+  $('#dT').textContent = 'Paiement reçu'; $('#dP').textContent = 'Nous préparons tes boosters, cela prend quelques secondes.'; $('#dG').hidden = true; $('#dDone').showModal();
+  for (let i = 0; i < 15 && totalReady() <= before; i++) { await sleep(1500); await state(); }
+  const ok = totalReady() > before;
+  $('#dT').textContent = ok ? (n > 1 ? 'Tes boosters sont prêts' : 'Ton booster est prêt') : 'Validation en cours';
+  $('#dP').textContent = ok ? 'Ouvre maintenant, ou retrouve-les plus tard dans ta collection.' : 'Ton paiement est bien enregistré. Tes boosters apparaîtront dans ta collection dans quelques minutes.';
+  $('#dG').hidden = !ok; $('#dG').href = link3d(b, n); render(true);
+}
+
+// ── Tirage vérifiable (même calcul que le serveur) ────────────
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), enc = s => new TextEncoder().encode(s);
+async function rollOf(server, client, nonce) {
+  const k = await crypto.subtle.importKey('raw', enc(server), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return parseInt(hex(await crypto.subtle.sign('HMAC', k, enc(`${client}:${nonce}`))).slice(0, 13), 16) / 2 ** 52;
+}
+function drawFair() {
+  const el = $('#fair');
+  if (!S.st) { el.innerHTML = '<button class="btn ghost sm" data-auth="login">Me connecter pour vérifier</button>'; return; }
+  const f = S.st.fair, mine = S.st.inventory.filter(o => o.fair?.hash === f.serverHash);
+  el.innerHTML = `<p><b>Empreinte de ton code secret</b></p><code class="hash">${esc(f.serverHash)}</code><p>${mine.length ? `${mine.length} lot${mine.length > 1 ? 's' : ''} à vérifier avec ce code.` : 'Aucune ouverture à vérifier avec ce code pour le moment.'}</p><button class="btn gold sm" id="fGo" ${mine.length ? '' : 'disabled'}>Révéler et vérifier</button><div id="fOut" role="status"></div>`;
+  $('#fGo').onclick = async () => {
+    $('#fGo').disabled = true;
+    try {
+      const { revealed: v, state: st } = await api('rotate_seed'); S.st = st;
+      const same = hex(await crypto.subtle.digest('SHA-256', enc(v.serverSeed))) === f.serverHash;
+      const rows = await Promise.all(mine.map(async o => { const r = await rollOf(v.serverSeed, v.clientSeed, o.fair.nonce); return [o, r, same && r === o.fair.roll && r >= o.fair.lo - 1e-9 && r < o.fair.hi + 1e-9]; }));
+      $('#fOut').innerHTML = `<p style="margin-top:18px"><b>${same ? 'Le code révélé correspond à l’empreinte.' : 'Attention : le code révélé ne correspond pas à l’empreinte.'}</b></p><code class="hash">${esc(v.serverSeed)}</code><ul class="vf">${rows.map(([o, r, ok]) => `<li><b>${ok ? 'Conforme' : 'Non conforme'} : ${esc(o.name)}</b><br>Résultat ${pct(r)}, dans la plage de ce lot (de ${pct(o.fair.lo)} à ${pct(o.fair.hi)})</li>`).join('')}</ul>`;
+    } catch (e) { $('#fGo').disabled = false; $('#fOut').innerHTML = `<p>${esc(e.message)}</p>`; }
+  };
+}
+
+// ── Compte ────────────────────────────────────────────────────
+let mode = 'login';
+function auth(m) {
+  mode = m; const reg = m === 'register';
+  $$('#dAuth .tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  $('#aT').textContent = reg ? 'Crée ton compte' : 'Content de te revoir'; $('#fN').hidden = !reg;
+  $('#aP').autocomplete = reg ? 'new-password' : 'current-password'; $('#aS').textContent = reg ? 'Créer mon compte' : 'Se connecter'; $('#aE').textContent = '';
+  if (!$('#dAuth').open) $('#dAuth').showModal();
+}
+$$('#dAuth .tabs button').forEach(b => b.onclick = () => auth(b.dataset.m));
+$('#dAuth').addEventListener('close', () => { if (!S.st) after = null; });
+$('#aF').onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target)), reg = mode === 'register', err = t => { $('#aE').textContent = t; };
+  if (reg && !d.name.trim()) return err('Indique ton prénom.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return err('Cette adresse e-mail n’est pas valide.');
+  if (reg && d.password.length < 8) return err('Ton mot de passe doit faire au moins 8 caractères.');
+  $('#aS').disabled = true; err('');
+  try {
+    const r = await fetch(reg ? '/api/register' : '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reg ? d : { email: d.email, password: d.password }) }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status < 500 && j.error || 'Connexion impossible pour le moment, réessaie dans un instant.');
+    S.token = j.token; S.user = j.user;
+    try { localStorage.setItem('edn_token', j.token); localStorage.setItem('edn_user', JSON.stringify(j.user)); } catch {}
+    await state(); e.target.reset(); const f = after; after = null; $('#dAuth').close(); render(true); f?.();
+  } catch (x) { err(x.message); } finally { $('#aS').disabled = false; }
+};
+function logout() { S.token = S.st = S.user = null; try { localStorage.removeItem('edn_token'); localStorage.removeItem('edn_user'); sessionStorage.removeItem('edn_token_ss'); } catch {} }
+async function state() { if (!S.token) return; try { S.st = await api('state'); } catch {} }
+function drawActs() {
+  const n = S.st ? totalReady() : 0;
+  $('#acts').innerHTML = S.st ? `<a class="btn ${n ? 'gold' : 'ghost'} sm" href="${BASE}/collection">${n ? `${n} à ouvrir` : 'Ma collection'}</a><button class="btn ghost sm hide" id="out">Déconnexion</button>` : '<button class="btn ghost sm hide" data-auth="login">Connexion</button><button class="btn gold sm" data-auth="register">S’inscrire</button>';
+  if ($('#out')) $('#out').onclick = () => { logout(); render(true); toast('Tu es déconnecté.'); };
+}
+
+function toast(t) { $('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 4000); }
+function render(keep) {
+  const [, a = '', b] = location.pathname.slice(BASE.length).replace(/\/+$/, '').split('/');
+  const [title, html, then] = !a ? VIEWS.home() : a === 'boosters' && b ? VIEWS.booster(b) : Object.hasOwn(VIEWS, a) && !['home', 'booster', 'lost'].includes(a) ? VIEWS[a]() : VIEWS.lost();
+  document.title = title === 'EdenPack' ? 'EdenPack, boosters mystère Pokémon en 3D' : `${title} | EdenPack`;
+  $('#app').innerHTML = html; then?.(); drawActs();
+  $$('#nav a').forEach(l => { const u = new URL(l.href); u.pathname !== '/' && u.pathname !== BASE && location.pathname.startsWith(u.pathname) ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'); });
+  if (keep) return;
+  const t = location.hash && document.getElementById(location.hash.slice(1));
+  if (t) t.scrollIntoView(); else { scrollTo({ top: 0, behavior: 'instant' }); $('#app h1')?.focus({ preventScroll: true }); }
+}
+const menu = on => { $('#nav').classList.toggle('on', on); $('#burger').setAttribute('aria-expanded', on); };
+$('#burger').onclick = () => menu(!$('#nav').classList.contains('on'));
+document.addEventListener('click', e => {
+  const x = e.target.closest('[data-x]'); if (x) return x.closest('dialog').close();
+  if (e.target.tagName === 'DIALOG' && e.target.id !== 'dPay') { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return e.target.close(); }
+  const au = e.target.closest('[data-auth]'); if (au) return auth(au.dataset.auth);
+  const f = e.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; return render(true); }
+  const c = e.target.closest('[data-uid]');
+  if (c) {
+    const o = S.st.inventory.find(i => i.uid === c.dataset.uid);
+    $('#cB').innerHTML = `${o.img ? `<img src="${esc(o.img)}" alt="">` : ''}<h2>${esc(o.name)}</h2><p class="mute">${esc([rar(o.rarity), ref(o)].filter(Boolean).join(', '))}</p><p class="mute">Obtenu le ${new Date(o.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}${box(o.from) ? ` dans ${esc(box(o.from).name)}` : ''}</p>${o.fair ? `<p style="margin-top:12px"><a class="lnk" href="${BASE}/transparence#verifier">Vérifier ce tirage</a></p>` : ''}`;
+    return $('#dCard').showModal();
+  }
+  const l = e.target.closest('a[href]'); if (!l || e.metaKey || e.ctrlKey || e.shiftKey || e.button || l.target) return;
+  const u = new URL(l.href);
+  if (u.origin !== location.origin || !(u.pathname === BASE || u.pathname.startsWith(BASE + '/'))) return;
+  if (!S.cfg || S.cfg.closed) return;
+  e.preventDefault(); menu(false); $$('dialog[open]').forEach(d => d.close());
+  if (u.pathname === location.pathname && u.hash) { history.replaceState(null, '', u); document.getElementById(u.hash.slice(1))?.scrollIntoView(); return; }
+  history.pushState(null, '', u); render();
+});
+addEventListener('popstate', () => S.cfg && !S.cfg.closed && render());
+
+(async function boot() {
+  try { S.cfg = await load('config'); } catch { $('#app').innerHTML = '<div class="gate"><h1>EdenPack ne répond pas</h1><p class="mute">Vérifie ta connexion, puis réessaie.</p><button class="btn gold" onclick="location.reload()">Réessayer</button></div>'; return; }
+  if (S.cfg.closed) {
+    $('#app').innerHTML = '<div class="gate"><h1>EdenPack ouvre bientôt</h1><p class="lead">Les boosters sont en préparation. En attendant, la boutique est ouverte.</p><a class="btn gold" href="/">Voir la boutique</a><form><input type="password" name="c" aria-label="Code admin" placeholder="Code admin" autocomplete="off"><button class="btn ghost sm">Entrer</button></form><p class="err" role="alert"></p></div>';
+    $('#app form').onsubmit = async e => { e.preventDefault(); try { sessionStorage.setItem('eden_admin_code', e.target.c.value.trim()); } catch {} const c = await load('config').catch(() => ({ closed: true })); if (c.closed) $('#app .err').textContent = 'Ce code n’est pas le bon.'; else location.reload(); };
+    return;
+  }
+  [S.feed] = await Promise.all([load('feed').then(r => r.feed || []).catch(() => []), state()]);
+  render();
+})();
+// Retour depuis la 3D : stock, chances et collection ont changé
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+</script>
+</body>
+</html>

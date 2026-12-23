@@ -29,7 +29,7 @@ async function handler(req, res) {
     return res.status(400).json({ error: `Webhook Error: ${err.message}` });
   }
 
-  // Eden Vault : achat de packs mystère → packs crédités au joueur (rien à expédier à ce stade)
+  // EdenPack : achat de packs mystère → packs crédités au joueur (rien à expédier à ce stade)
   if (event.type === 'checkout.session.completed' && event.data.object.metadata?.type === 'vault') {
     const session = event.data.object, m = session.metadata;
     const { kv } = require('@vercel/kv');

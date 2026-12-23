@@ -315,7 +315,7 @@ tr:hover td{background:rgba(255,255,255,.015)}
     <button class="nav-tab" data-tab="livraison">🚚 Livraison</button>
     <button class="nav-tab" data-tab="gradees">🏅 Gradées</button>
     <button class="nav-tab" data-tab="devis">📝 Devis</button>
-    <button class="nav-tab" data-tab="cartes">🃏 Cartes Vault</button>
+    <button class="nav-tab" data-tab="cartes">🃏 Cartes EdenPack</button>
   </div>
 
   <div class="app-body">
@@ -470,7 +470,7 @@ tr:hover td{background:rgba(255,255,255,.015)}
 
     <!-- ROUE -->
     <div class="tab" id="tab-roue">
-      <div class="sec-head"><div class="sec-title">🎁 Booster cadeau <span class="sec-meta">— remplace la roue de la fortune, s'ouvre dans le Vault</span></div></div>
+      <div class="sec-head"><div class="sec-title">🎁 Booster cadeau <span class="sec-meta">— remplace la roue de la fortune, s'ouvre dans EdenPack</span></div></div>
       <p style="font-size:12.5px;color:var(--dim);margin-bottom:16px">Débloqué après un 1ᵉʳ achat · 1 booster par mois (par semaine dès 1 500 € d'achats, par jour dès 5 000 €) · chaque code est à usage unique et valable 30 jours · le -5 % est plafonné à 15 €. Les probabilités doivent totaliser exactement 100 %.</p>
       <div id="wheelRows" style="display:flex;flex-direction:column;gap:10px"></div>
       <button class="btn-sm" id="saveWheelBtn" style="margin-top:16px;background:var(--c1);color:#0a0a0c;border-color:var(--c1);font-weight:700">💾 Enregistrer les gains</button>
@@ -505,12 +505,12 @@ tr:hover td{background:rgba(255,255,255,.015)}
 
     <!-- CARTES VAULT -->
     <div class="tab" id="tab-cartes">
-      <div class="sec-head"><div class="sec-title">🎮 Eden Vault <span class="sec-meta">— le jeu d'ouverture sur edenprojecttcg.com/vault</span></div></div>
+      <div class="sec-head"><div class="sec-title">🎮 EdenPack <span class="sec-meta">— le jeu d'ouverture sur edenprojecttcg.com/vault</span></div></div>
       <div class="calc" style="margin-bottom:30px">
         <div class="vlt-row">
           <div><b id="vltState">…</b><div class="crd-sub" id="vltStateSub">Tant qu'il est fermé, seuls ceux qui ont le code admin peuvent entrer.</div></div>
           <button class="btn-sm" id="vltToggle">…</button>
-          <a class="btn-sm crd-go" href="/vault" target="_blank" rel="opener">Ouvrir le Vault ↗</a>
+          <a class="btn-sm crd-go" href="/edenpack" target="_blank" rel="opener">Ouvrir EdenPack ↗</a>
         </div>
         <div class="vlt-row" style="margin-top:14px">
           <div style="flex:1;min-width:220px"><b>Boosters de test</b><div class="crd-sub">Crédite des boosters sur un compte client (le tien) pour essayer sans payer. Les cartes tirées sortent bien du stock.</div></div>
@@ -520,7 +520,7 @@ tr:hover td{background:rgba(255,255,255,.015)}
           <button class="btn-sm crd-go" id="vltGrant">Créditer</button>
         </div>
       </div>
-      <div class="sec-head"><div class="sec-title">🃏 Cartes Vault <span class="sec-meta">— cartes japonaises à l'unité pour les boosters mystère (invisible pour les clients)</span></div></div>
+      <div class="sec-head"><div class="sec-title">🃏 Cartes EdenPack <span class="sec-meta">— cartes japonaises à l'unité pour les boosters mystère (invisible pour les clients)</span></div></div>
       <div class="crd-search">
         <input id="crdQ" class="crd-inp" placeholder="Ex. Dracaufeu M2a · Pikachu AR · M2a 201 · リザードン" autocomplete="off">
         <button class="btn-sm crd-go" id="crdGo">Rechercher</button>
@@ -710,7 +710,7 @@ const CASE_CATALOG=[
 const CASE_SURCHARGE=150;
 
 /* ── Toast ── */
-// ── Cartes Vault ─────────────────────────────────────────────
+// ── Cartes EdenPack ─────────────────────────────────────────────
 const HOT_RARITIES=['AR','SAR','SR','UR','HR','MUR','MA','BWR','CHR','CSR','SSR','ACE'];
 const escH=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let _crdResults=[], _crdStock=[], _crdTimer=null;
@@ -825,7 +825,7 @@ function calcPack(){
     rows=packOdds(cards,b,k); ev=packEV(rows);
   }
   const profit=f.price-fees-ev, marginPct=f.price?profit/f.price*100:0;
-  const testNote=testMode?`<p class="crd-msg" style="margin-bottom:10px">🧪 <b>Prix 0 € = mode test</b> : enregistre ce réglage, puis ouvre ce booster gratuitement dans le Vault (seulement avec ton code admin). Les chances ci-dessous sont calculées comme s'il était vendu ${eur(f0.price)}. Remets le vrai prix avant d'ouvrir au public.</p>`:'';
+  const testNote=testMode?`<p class="crd-msg" style="margin-bottom:10px">🧪 <b>Prix 0 € = mode test</b> : enregistre ce réglage, puis ouvre ce booster gratuitement dans EdenPack (seulement avec ton code admin). Les chances ci-dessous sont calculées comme s'il était vendu ${eur(f0.price)}. Remets le vrai prix avant d'ouvrir au public.</p>`:'';
   // Coût réel (prix d'achat des lots), quand il est renseigné
   const hasCost=rows.some(c=>c.cost>0), realCost=rows.reduce((a,c)=>a+c.p*(c.cost||0),0), realProfit=(f.price-fees-realCost)*D;
   if(ev>target+0.005){
@@ -925,7 +925,7 @@ function renderCardStock(){
     <div class="crd-row"><label>Valeur €</label><input type="number" min="0" step="0.5" value="${c.value||''}" onchange="updateCard('${c.id}',{value:this.value})"></div>
     <button class="btn-sm crd-del" onclick="deleteCard('${c.id}')">Retirer</button></div>`).join(''):'<p class="crd-msg">Aucune carte pour le moment. Cherche une carte ci-dessus pour l’ajouter.</p>';
 }
-// ── Eden Vault : ouverture au public + boosters de test ──────
+// ── EdenPack : ouverture au public + boosters de test ──────
 async function vaultAdmin(body){
   const r=await fetch('/api/vault',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Code':_code},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||('Erreur '+r.status)); return d;
@@ -938,8 +938,8 @@ function renderVaultState(open){
 async function loadVaultAdmin(){ try{renderVaultState((await vaultAdmin({action:'admin_info'})).open);}catch(e){document.getElementById('vltState').textContent='⚠️ '+e.message;} }
 document.getElementById('vltToggle').onclick=async()=>{
   const open=!document.getElementById('vltToggle').dataset.open;
-  if(open&&!confirm('Ouvrir le Vault à tous les clients ? Ils pourront acheter et ouvrir des boosters avec de vrais paiements.')) return;
-  try{renderVaultState((await vaultAdmin({action:'admin_open',open})).open);toast(open?'Vault ouvert au public':'Vault fermé au public');}catch(e){toast(e.message,'err');}
+  if(open&&!confirm('Ouvrir EdenPack à tous les clients ? Ils pourront acheter et ouvrir des boosters avec de vrais paiements.')) return;
+  try{renderVaultState((await vaultAdmin({action:'admin_open',open})).open);toast(open?'EdenPack ouvert au public':'EdenPack fermé au public');}catch(e){toast(e.message,'err');}
 };
 document.getElementById('vltGrant').onclick=async()=>{
   const email=document.getElementById('vltEmail').value.trim(), boxId=document.getElementById('vltPack').value, count=+document.getElementById('vltCount').value;
