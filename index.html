@@ -1641,9 +1641,10 @@ footer{border-top:1px solid var(--glass-border);position:relative;z-index:2;
 .gift-btn.is-off{opacity:.5;pointer-events:none}
 .gift-note{font-size:11.5px;color:var(--text-dim)}
 @media(max-width:560px){.gift-odds{grid-template-columns:1fr}}
-/* Filtre « En stock » : vert uniquement quand au moins un produit est disponible, atténué sinon */
+/* Filtre « En stock » : neutre comme les autres, vert uniquement quand il est sélectionné ; atténué s'il n'y a aucun stock */
 .chip-stock{opacity:.6}
-.chip-stock.has-stock{opacity:1;background:rgba(127,255,170,.12);border-color:rgba(127,255,170,.3);color:var(--success)}
+.chip-stock.has-stock,.chip-stock.active{opacity:1}
+.chip-stock.active{background:rgba(127,255,170,.12);border-color:rgba(127,255,170,.3);color:var(--success);box-shadow:0 0 12px rgba(127,255,170,.1)}
 /* ══ Cartes en verre transparent : elles laissent voir le fond animé Évoli (comme la carte de Mew) ══
    Voile blanc léger + liseré clair, sans flou d'arrière-plan (trop coûteux sur un fond animé). */
 :root{
@@ -3506,7 +3507,7 @@ window.addEventListener('load', () => {
     document.querySelectorAll('.chip[data-filter="all"]').forEach(c=>c.textContent=`${t('catalog.filter.all')} (${total})`);
     document.querySelectorAll('.chip[data-filter="stock"]').forEach(c=>{
       c.innerHTML=`${inStock?'✅':'⏳'} En stock (${inStock})`;
-      c.classList.toggle('has-stock', inStock>0);   // vert seulement s'il y a vraiment du stock
+      c.classList.toggle('has-stock', inStock>0);   // atténué s'il n'y a aucun stock
     });
     document.querySelectorAll('.chip[data-filter="jp"]').forEach(c=>c.innerHTML=`${t('catalog.filter.jp')} (${jp})`);
     document.querySelectorAll('.chip[data-filter="cn"]').forEach(c=>c.innerHTML=`${t('catalog.filter.cn')} (${cn})`);
