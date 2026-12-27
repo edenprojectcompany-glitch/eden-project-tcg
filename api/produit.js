@@ -120,6 +120,7 @@ function page(p, e, autres) {
   <p class="autres">${autres.map(o => `<a href="/${o.slug}">${esc(o.code ? o.code + ' ' + o.serie : o.nom)}</a>`).join('')}</p>
 </main>
 <footer>Eden Project TCG · Displays Pokémon japonais et chinois scellés · Brest, France · <a href="/">Retour à la boutique</a></footer>
+<script src="/js/vacances-2027-01.js"></script>
 </body>
 </html>`;
 }

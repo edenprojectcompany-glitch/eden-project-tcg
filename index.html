@@ -1229,29 +1229,6 @@ footer{border-top:1px solid var(--glass-border);position:relative;z-index:2;
   text-decoration:underline;display:block;transition:color .3s ease}
 .exit-popup .skip:hover{color:var(--text-dim)}
 
-/* ── PURCHASE TOAST ── */
-.purchase-toast{position:fixed;bottom:70px;left:20px;z-index:88;
-  background:rgba(13,13,17,.95);border:1px solid var(--glass-border);
-  border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;
-  max-width:300px;backdrop-filter:blur(20px);
-  transform:translateX(-120%);transition:transform .5s var(--spring);pointer-events:none}
-.purchase-toast.show{transform:translateX(0)}
-.purchase-toast .pt-img{width:44px;height:44px;border-radius:8px;flex-shrink:0;overflow:hidden;
-  background:linear-gradient(160deg,#1a1a22,#0e0e13);display:grid;place-items:center}
-.purchase-toast .pt-img img{width:100%;height:100%;object-fit:contain;padding:3px}
-.purchase-toast .pt-body{flex:1;min-width:0}
-.purchase-toast .pt-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
-.purchase-toast .pt-info{font-size:10.5px;color:var(--text-dim)}
-.purchase-toast .pt-dot{width:7px;height:7px;border-radius:50%;background:var(--success);flex-shrink:0;box-shadow:0 0 8px var(--success)}
-
-/* ── VIEWER COUNTER ── */
-.viewer-badge{position:absolute;bottom:12px;right:12px;font-size:9px;letter-spacing:.06em;
-  font-weight:600;padding:3px 8px;border-radius:100px;z-index:2;
-  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);
-  backdrop-filter:blur(8px);color:var(--text-dim);display:flex;align-items:center;gap:4px}
-.viewer-badge .vdot{width:5px;height:5px;border-radius:50%;background:#ff6b6b;flex-shrink:0;animation:vblink 1.4s ease-in-out infinite}
-@keyframes vblink{0%,100%{opacity:1}50%{opacity:.3}}
-
 /* ── LANG TOGGLE ── */
 .lang-toggle{display:flex;align-items:center;background:var(--glass);border:1px solid rgba(127,217,255,.18);border-radius:100px;overflow:hidden;flex-shrink:0;animation:navIconGlow 5s ease-in-out infinite}
 .lt-btn{padding:7px 11px;color:rgba(255,255,255,.45);transition:all .3s ease;background:none;border:none;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;letter-spacing:.04em}
@@ -1574,7 +1551,6 @@ footer{border-top:1px solid var(--glass-border);position:relative;z-index:2;
   .foot-base > div { justify-content: center; }
 
   /* Toast achat récent — repositionné pour ne pas cacher les CTAs */
-  .purchase-toast { left: 12px !important; bottom: 16px !important; max-width: calc(100vw - 24px); }
 
   /* Toast panier */
   .cart-toast { right: 12px !important; bottom: 80px !important; max-width: calc(100vw - 24px); }
@@ -3097,16 +3073,6 @@ loadAndRenderReviews();
     <button class="su-cta" id="suCtaBtn">🎁 Ouvrir mon booster cadeau</button>
     <button class="su-skip" id="suSkipBtn">J'y reviendrai plus tard</button>
   </div>
-</div>
-
-<!-- PURCHASE TOAST -->
-<div class="purchase-toast" id="purchaseToast">
-  <div class="pt-img"><img id="ptImg" src="" alt=""></div>
-  <div class="pt-body">
-    <div class="pt-name" id="ptName"></div>
-    <div class="pt-info" id="ptInfo"></div>
-  </div>
-  <div class="pt-dot"></div>
 </div>
 
 <script>
@@ -6072,74 +6038,6 @@ void main(){
     });
   })();
 
-  /* ══ PURCHASE TOAST (social proof) ══ */
-  (function initPurchaseToast(){
-    const PURCHASES=[
-      {name:'SV10 — Glory Rocket',    img:'glory-rocket-sv10.png',  city:'Lyon',     ago:3},
-      {name:'SV11b — Black Bolt',     img:'black-bolt-sv11b.png',   city:'Paris',    ago:7},
-      {name:'M2a — Méga Dream EX',    img:'mega-dream-ex-m2a.png',  city:'Bordeaux', ago:12},
-      {name:'SV2a — Pokémon 151',     img:'pokemon-151-sv2a.png',   city:'Marseille',ago:19},
-      {name:'SV11w — White Flare',    img:'white-flare-sv11w.png',  city:'Nantes',   ago:24},
-      {name:'M2 — Méga Inferno X',    img:'inferno-x-m2.png',       city:'Toulouse', ago:31},
-      {name:'SV8a — Terastal Fest',   img:'terastal-fest-sv8a.png', city:'Strasbourg',ago:38},
-      {name:'SV10 — Glory Rocket',    img:'glory-rocket-sv10.png',  city:'Lille',    ago:45},
-      {name:'M5 — Mega Abyss Eye',    img:'abyss-eye-m5.png',       city:'Rennes',   ago:52},
-      {name:'SV9a — Heat Wave Arena', img:'heat-wave-sv9a.png',     city:'Nice',     ago:58},
-    ];
-    const FIRST_NAMES=['Thomas','Marie','Lucas','Léa','Noah','Camille','Hugo','Sophie','Maxime','Julie'];
-    const toast=document.getElementById('purchaseToast');
-    const ptImg=document.getElementById('ptImg');
-    const ptName=document.getElementById('ptName');
-    const ptInfo=document.getElementById('ptInfo');
-    if(!toast) return;
-
-    let idx=0;
-    function showToast(){
-      const p=PURCHASES[idx%PURCHASES.length];
-      const fn=FIRST_NAMES[Math.floor(Math.random()*FIRST_NAMES.length)];
-      const agoText=p.ago<60?`il y a ${p.ago} min`:`il y a ${Math.round(p.ago/60)}h`;
-      ptImg.src=imgSrc(p.img);
-      ptName.textContent=fn+' a commandé '+p.name;
-      ptInfo.textContent=p.city+' · '+agoText;
-      toast.classList.add('show');
-      setTimeout(()=>toast.classList.remove('show'),4500);
-      idx++;
-    }
-    // Premier affichage après 12s, puis toutes les 25s
-    setTimeout(()=>{showToast();setInterval(showToast,25000);},12000);
-  })();
-
-  /* ══ VIEWER COUNTER (social proof) ══ */
-  function addViewerBadge(card, productId){
-    const existing=card.querySelector('.viewer-badge');
-    if(existing) return;
-    // Produits chauds ont plus de viewers
-    const hotIds=[10,18,19,20,21];
-    const base=hotIds.includes(productId)?Math.floor(6+Math.random()*8):Math.floor(2+Math.random()*5);
-    const badge=document.createElement('div');
-    badge.className='viewer-badge';
-    badge.innerHTML=`<span class="vdot"></span>${base} regardent`;
-    card.querySelector('.product-img')?.appendChild(badge);
-    // Fluctuation légère toutes les 30s
-    setInterval(()=>{
-      const delta=Math.random()>.5?1:-1;
-      const cur=parseInt(badge.textContent)||base;
-      const next=Math.max(1,cur+delta);
-      badge.innerHTML=`<span class="vdot"></span>${next} regardent`;
-    },30000);
-  }
-
-  /* ══ PATCH renderGrid pour viewer badges ══ */
-  const _origRenderGrid=renderGrid;
-  // On hook après le render via MutationObserver sur #grid
-  const gridObs=new MutationObserver(()=>{
-    document.querySelectorAll('#grid .product').forEach(card=>{
-      const id=+card.dataset.id;
-      if(id) addViewerBadge(card,id);
-    });
-  });
-  gridObs.observe(document.getElementById('grid')||document.body,{childList:true,subtree:false});
-
   /* ══ INIT ══ */
   try{loadAuth();}catch{}
   try{loadCart();}catch{cart=[];}
@@ -6240,6 +6138,7 @@ document.getElementById('submitReviewBtn')?.addEventListener('click',async()=>{
   }
 });
 </script>
+<script src="/js/vacances-2027-01.js"></script>
 <!-- ══ MONDIAL RELAY WIDGET SCRIPTS ══ -->
 <script src="/js/jquery-3.7.1.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
